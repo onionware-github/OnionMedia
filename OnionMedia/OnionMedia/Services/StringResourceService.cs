@@ -34,6 +34,14 @@ namespace OnionMedia.Services
             if (resourceName == null) throw new ArgumentNullException(nameof(resourceName));
 
             var resourceMap = resourceManager.MainResourceMap;
+            if (sectionName != null)
+            {
+                var sectionMap = resourceMap.TryGetSubtree(GetSectionMapName(sectionName));
+                var sectionCandidate = sectionMap?.TryGetValue(resourceName);
+                if (sectionCandidate != null)
+                    return sectionCandidate.ValueAsString;
+            }
+
             var candidate = resourceMap.TryGetValue(resourceName);
             if (candidate != null)
                 return candidate.ValueAsString;
@@ -42,14 +50,6 @@ namespace OnionMedia.Services
             candidate = resourcesMap?.TryGetValue(resourceName);
             if (candidate != null)
                 return candidate.ValueAsString;
-
-            if (sectionName != null)
-            {
-                var sectionMap = resourceMap.TryGetSubtree(GetSectionMapName(sectionName));
-                candidate = sectionMap?.TryGetValue(resourceName);
-                if (candidate != null)
-                    return candidate.ValueAsString;
-            }
 
             throw new KeyNotFoundException($"Resource '{resourceName}' was not found in section '{sectionName ?? "Resources"}'.");
         }
