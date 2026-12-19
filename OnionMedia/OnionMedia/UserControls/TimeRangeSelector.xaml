@@ -16,7 +16,7 @@
     xmlns:local="using:OnionMedia.UserControls"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-    xmlns:ctc="using:CommunityToolkit.WinUI.UI.Controls"
+    xmlns:ctc="using:CommunityToolkit.WinUI.Controls"
     mc:Ignorable="d"
     x:DefaultBindMode="OneWay">
 
@@ -32,7 +32,7 @@
         </Grid.ColumnDefinitions>
 
         <TextBox Text="{x:Bind StartTimeString, Mode=TwoWay}" KeyDown="TextBox_KeyDown" IsEnabled="{x:Bind IsEditable}" TextAlignment="Center"/>
-        <ctc:RangeSelector x:Name="slider" Grid.Column="1" VerticalAlignment="Center" StepFrequency="0.01" RangeStart="{x:Bind StartValue, Mode=TwoWay}" RangeEnd="{x:Bind EndValue, Mode=TwoWay}" IsEnabled="{x:Bind IsEditable}"/>
+        <ctc:RangeSelector x:Name="slider" Grid.Column="1" VerticalAlignment="Center" Minimum="0" Maximum="1" StepFrequency="0.01" RangeStart="{x:Bind StartValue, Mode=TwoWay}" RangeEnd="{x:Bind EndValue, Mode=TwoWay}" IsEnabled="{x:Bind IsEditable}"/>
         <TextBox Grid.Column="2" Text="{x:Bind EndTimeString, Mode=TwoWay}" KeyDown="TextBox_KeyDown" IsEnabled="{x:Bind IsEditable}" TextAlignment="Center"/>
     </Grid>
 </UserControl>

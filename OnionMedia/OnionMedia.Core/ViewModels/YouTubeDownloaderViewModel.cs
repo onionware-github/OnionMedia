@@ -37,8 +37,7 @@ using System.Drawing.Imaging;
 
 namespace OnionMedia.Core.ViewModels
 {
-    [ObservableObject]
-    public sealed partial class YouTubeDownloaderViewModel
+    public sealed partial class YouTubeDownloaderViewModel : ObservableObject
     {
         public YouTubeDownloaderViewModel(IDialogService dialogService, IDownloaderDialogService downloaderDialogService, IDispatcherService dispatcher, INetworkStatusService networkStatusService, IToastNotificationService toastNotificationService, IPathProvider pathProvider, ITaskbarProgressService taskbarProgressService, IWindowClosingService windowClosingService, IFiletagEditorDialog filetagDialogService)
         {
@@ -94,7 +93,7 @@ namespace OnionMedia.Core.ViewModels
         public event EventHandler<bool> DownloadDone;
 
         [ObservableProperty]
-        [AlsoNotifyChangeFor(nameof(ResolutionsAvailable))]
+        [NotifyPropertyChangedFor(nameof(ResolutionsAvailable))]
         private bool getMP4 = true;
 
         [ObservableProperty]
@@ -311,13 +310,13 @@ namespace OnionMedia.Core.ViewModels
             }
         }
 
-        [ICommand]
+        [RelayCommand]
         private async Task CopyUrlAsync(string url)
         {
 	        await ClipboardService.SetTextAsync(url);
         }
 
-        [ICommand]
+        [RelayCommand]
         private async Task ShowVideoFetchingLogAsync()
         {
             if (!VideoFetchingErrors.Any())
@@ -346,7 +345,7 @@ namespace OnionMedia.Core.ViewModels
 			}
 		}
 
-		[ICommand]
+		[RelayCommand]
         private async Task ShowLogAsync(StreamItemModel video)
         {
 	        if (string.IsNullOrEmpty(video.DownloadLog))
@@ -377,7 +376,7 @@ namespace OnionMedia.Core.ViewModels
 	        }
         }
 
-        [ICommand]
+        [RelayCommand]
         private async Task DownloadThumbnailAsync(StreamItemModel video)
         {
 	        string tempPath = Path.GetTempFileName();
@@ -404,7 +403,7 @@ namespace OnionMedia.Core.ViewModels
             File.Move(tempPath, filepath, true);
         }
 
-        [ICommand]
+        [RelayCommand]
         private async Task EditTagsAsync(StreamItemModel video)
         {
 	        FileTags tags = video.CustomTags ?? new()
@@ -716,7 +715,7 @@ namespace OnionMedia.Core.ViewModels
         }
         private int searchProcesses = 0;
 
-        [ICommand]
+        [RelayCommand]
         private void ClearResults()
         {
             if (!DownloaderMethods.VideoSearchCancelSource.IsCancellationRequested)
@@ -728,7 +727,7 @@ namespace OnionMedia.Core.ViewModels
             lastSearch = (string.Empty, new Collection<SearchItemModel>());
         }
 
-        [ICommand]
+        [RelayCommand]
         private void CancelAll()
         {
             Videos.ForEach(v => v?.RaiseCancel());
@@ -736,7 +735,7 @@ namespace OnionMedia.Core.ViewModels
         }
         public event EventHandler CanceledAll;
 
-        [ICommand]
+        [RelayCommand]
         private void RemoveAll()
         {
             CancelAll();
@@ -768,7 +767,7 @@ namespace OnionMedia.Core.ViewModels
         /// The number of videos that get scanned in the moment.
         /// </summary>
         [ObservableProperty]
-        [AlsoNotifyChangeFor(nameof(ReadyToDownload))]
+        [NotifyPropertyChangedFor(nameof(ReadyToDownload))]
         private int scanVideoCount;
 
         public bool QueueIsEmpty => !Videos.Any();

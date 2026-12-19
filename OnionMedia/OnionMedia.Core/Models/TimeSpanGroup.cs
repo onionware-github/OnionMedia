@@ -14,8 +14,7 @@ using System;
 
 namespace OnionMedia.Core.Models
 {
-    [ObservableObject]
-    public partial class TimeSpanGroup
+    public partial class TimeSpanGroup : ObservableObject
     {
         public TimeSpanGroup(TimeSpan duration)
         {

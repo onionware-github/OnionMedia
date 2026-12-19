@@ -19,8 +19,8 @@
     xmlns:g="using:OnionMedia"
     xmlns:c="using:OnionMedia.Core"
     xmlns:e="using:OnionMedia.Core.Enums"
-    xmlns:ext="using:CommunityToolkit.WinUI.UI"
-    xmlns:ctc="using:CommunityToolkit.WinUI.UI.Controls"
+    xmlns:ext="using:CommunityToolkit.WinUI"
+    xmlns:ctc="using:CommunityToolkit.WinUI.Controls"
     mc:Ignorable="d"
     x:DefaultBindMode="TwoWay">
     <Page.Resources>
@@ -187,8 +187,8 @@
                                     <CheckBox x:Name="useHwAccelerated" x:Uid="/SettingsPage/useHwAccelerated" Margin="15,0" IsChecked="{x:Bind m:AppSettings.Instance.UseHardwareAcceleratedEncoding}"/>
                                     <ComboBox x:Uid="/SettingsPage/hardwareEncoder" Margin="15,0" ItemsSource="{x:Bind c:GlobalResources.HardwareEncoders, Mode=OneTime}" SelectedItem="{x:Bind m:AppSettings.Instance.HardwareEncoder}" Visibility="{x:Bind useHwAccelerated.IsChecked, Mode=OneWay}">
                                         <ComboBox.ItemTemplate>
-                                            <DataTemplate x:DataType="m:HardwareEncoder">
-                                                <ContentPresenter Content="{x:Bind Converter={StaticResource EnumDisplayNameConverter}, Mode=OneTime}"/>
+                                            <DataTemplate x:DataType="x:Object">
+                                                <TextBlock Text="{x:Bind Converter={StaticResource EnumDisplayNameConverter}, Mode=OneTime}"/>
                                             </DataTemplate>
                                         </ComboBox.ItemTemplate>
                                         <m:HardwareEncoder>0</m:HardwareEncoder>
@@ -200,8 +200,8 @@
 
                                 <ComboBox x:Uid="/SettingsPage/videoOrPlaylist" ItemsSource="{x:Bind m:AppSettings.VideoAddModes, Mode=OneTime}" SelectedItem="{x:Bind m:AppSettings.Instance.VideoAddMode}">
                                     <ComboBox.ItemTemplate>
-                                        <DataTemplate x:DataType="e:VideoAddMode">
-                                            <ContentPresenter Content="{x:Bind Converter={StaticResource ResourceNameToTextConverter}, ConverterParameter=SettingsPage, Mode=OneTime}"/>
+                                        <DataTemplate x:DataType="x:Object">
+                                            <TextBlock Text="{x:Bind Converter={StaticResource ResourceNameToTextConverter}, ConverterParameter=SettingsPage, Mode=OneTime}"/>
                                         </DataTemplate>
                                     </ComboBox.ItemTemplate>
                                 </ComboBox>
@@ -248,8 +248,8 @@
                             <StackPanel Spacing="10">
                                 <ComboBox x:Uid="/SettingsPage/startPageBox" ItemsSource="{x:Bind m:AppSettings.StartPageTypes, Mode=OneTime}" SelectedItem="{x:Bind m:AppSettings.Instance.StartPageType}">
                                     <ComboBox.ItemTemplate>
-                                        <DataTemplate x:DataType="m:StartPageType">
-                                            <ContentPresenter Content="{x:Bind Converter={StaticResource ResourceNameToTextConverter}, ConverterParameter=SettingsPage, Mode=OneTime}"/>
+                                        <DataTemplate x:DataType="x:Object">
+                                            <TextBlock Text="{x:Bind Converter={StaticResource ResourceNameToTextConverter}, ConverterParameter=SettingsPage, Mode=OneTime}"/>
                                         </DataTemplate>
                                     </ComboBox.ItemTemplate>
                                 </ComboBox>

@@ -58,7 +58,7 @@ namespace OnionMedia.Core.Models
         [ObservableProperty] private string downloadSpeed;
         
         [ObservableProperty]
-        [AlsoNotifyChangeFor(nameof(State))]
+        [NotifyPropertyChangedFor(nameof(State))]
         private DownloadState downloadState;
         
         public string TotalSize { get; set; }

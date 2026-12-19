@@ -22,8 +22,7 @@ using OnionMedia.Core.Extensions;
 
 namespace OnionMedia.Core.ViewModels
 {
-    [ObservableObject]
-    public sealed partial class SettingsViewModel
+    public sealed partial class SettingsViewModel : ObservableObject
     {
         public SettingsViewModel(IUrlService urlService, IDialogService dialogService, IThirdPartyLicenseDialog thirdPartyLicenseDialog, IPathProvider pathProvider, IVersionService versionService)
         {
@@ -44,7 +43,7 @@ namespace OnionMedia.Core.ViewModels
         [ObservableProperty]
         private string _versionDescription;
 
-        [ICommand]
+        [RelayCommand]
         private async Task ChangePathAsync(PathType pathType)
         {
             var path = await dialogService.ShowFolderPickerDialogAsync(DirectoryLocation.Videos);
@@ -71,7 +70,7 @@ namespace OnionMedia.Core.ViewModels
             }
         }
 
-        [ICommand]
+        [RelayCommand]
         private async Task ShowLicenseAsync()
         {
             string title = "licenseTitle".GetLocalized();
@@ -79,10 +78,10 @@ namespace OnionMedia.Core.ViewModels
             await dialogService.ShowInfoDialogAsync(title, license, "OK");
         }
 
-        [ICommand]
+        [RelayCommand]
         private async Task ShowThirdPartyLicensesAsync() => await thirdPartyLicenseDialog.ShowThirdPartyLicensesDialogAsync();
 
-        [ICommand]
+        [RelayCommand]
         private async Task ShowThanksDialogAsync()
         {
             string title = "specialThanks".GetLocalized();
@@ -90,7 +89,7 @@ namespace OnionMedia.Core.ViewModels
             await dialogService.ShowInfoDialogAsync(title, content, "OK");
         }
 
-        [ICommand]
+        [RelayCommand]
         private async Task OpenContactMailAsync() => await urlService.OpenUrlAsync("mailto:contact.onionware@gmail.com");
 
         [ObservableProperty]

@@ -10,20 +10,54 @@
  */
 
 using System;
-using Windows.ApplicationModel.Resources;
-using CommunityToolkit.WinUI;
+using System.Collections.Generic;
+using System.IO;
+using Microsoft.Windows.ApplicationModel.Resources;
 using OnionMedia.Core.Services;
 
 namespace OnionMedia.Services
 {
     sealed class StringResourceService : IStringResourceService
     {
+        private readonly ResourceManager resourceManager;
+
+        public StringResourceService()
+        {
+            if (PathProvider.HasPackageIdentity)
+                resourceManager = new ResourceManager();
+            else
+                resourceManager = new ResourceManager(Path.Combine(AppContext.BaseDirectory, "OnionMedia.pri"));
+        }
+
         public string GetLocalized(string resourceName, string sectionName = null)
         {
             if (resourceName == null) throw new ArgumentNullException(nameof(resourceName));
-            return sectionName == null ? resLoader.GetString(resourceName) : resourceName.GetLocalized(sectionName);
+
+            var resourceMap = resourceManager.MainResourceMap;
+            var candidate = resourceMap.TryGetValue(resourceName);
+            if (candidate != null)
+                return candidate.ValueAsString;
+
+            var resourcesMap = resourceMap.TryGetSubtree("Resources");
+            candidate = resourcesMap?.TryGetValue(resourceName);
+            if (candidate != null)
+                return candidate.ValueAsString;
+
+            if (sectionName != null)
+            {
+                var sectionMap = resourceMap.TryGetSubtree(GetSectionMapName(sectionName));
+                candidate = sectionMap?.TryGetValue(resourceName);
+                if (candidate != null)
+                    return candidate.ValueAsString;
+            }
+
+            throw new KeyNotFoundException($"Resource '{resourceName}' was not found in section '{sectionName ?? "Resources"}'.");
         }
 
-        private readonly ResourceLoader resLoader = new();
+        private static string GetSectionMapName(string sectionName)
+        {
+            var separatorIndex = Math.Max(sectionName.LastIndexOf('/'), sectionName.LastIndexOf('\\'));
+            return sectionName[(separatorIndex + 1)..];
+        }
     }
 }

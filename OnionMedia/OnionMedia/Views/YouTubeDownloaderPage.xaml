@@ -17,14 +17,13 @@
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:vm="using:OnionMedia.Core.ViewModels"
     xmlns:m="using:OnionMedia.Core.Models"
-    xmlns:i="using:Microsoft.Xaml.Interactivity" 
-    xmlns:core="using:Microsoft.Xaml.Interactions.Core"
+    xmlns:i="using:Microsoft.Xaml.Interactivity"
     xmlns:uc="using:OnionMedia.UserControls"
-    xmlns:ext="using:CommunityToolkit.WinUI.UI"
-    xmlns:ani="using:CommunityToolkit.WinUI.UI.Animations"
-    xmlns:bhv="using:CommunityToolkit.WinUI.UI.Behaviors"
+    xmlns:ani="using:CommunityToolkit.WinUI.Animations"
+    xmlns:bhv="using:CommunityToolkit.WinUI.Behaviors"
     xmlns:g="using:OnionMedia"
     xmlns:c="using:OnionMedia.Core"
+    xmlns:ext="using:CommunityToolkit.WinUI"
     mc:Ignorable="d"
     x:DefaultBindMode="OneWay">
 
@@ -161,16 +160,16 @@
                                     <TextBox.KeyboardAccelerators>
                                         <KeyboardAccelerator Modifiers="None" Key="Enter">
                                             <i:Interaction.Behaviors>
-                                                <core:EventTriggerBehavior EventName="Invoked">
-                                                    <core:InvokeCommandAction Command="{x:Bind ViewModel.AddVideoCommand}" CommandParameter="{x:Bind videolink.Text}"/>
-                                                </core:EventTriggerBehavior>
+                                                <i:EventTriggerBehavior EventName="Invoked">
+                                                    <i:InvokeCommandAction Command="{x:Bind ViewModel.AddVideoCommand}" CommandParameter="{x:Bind videolink.Text}"/>
+                                                </i:EventTriggerBehavior>
                                             </i:Interaction.Behaviors>
                                         </KeyboardAccelerator>
                                     </TextBox.KeyboardAccelerators>
                                     <i:Interaction.Behaviors>
-                                        <core:EventTriggerBehavior EventName="TextChanged">
-                                            <core:InvokeCommandAction Command="{x:Bind ViewModel.ClearResultsCommand}"/>
-                                        </core:EventTriggerBehavior>
+                                        <i:EventTriggerBehavior EventName="TextChanged">
+                                            <i:InvokeCommandAction Command="{x:Bind ViewModel.ClearResultsCommand}"/>
+                                        </i:EventTriggerBehavior>
                                     </i:Interaction.Behaviors>
                                 </TextBox>
                                 <ProgressRing IsActive="{x:Bind ViewModel.AddingVideo}" Margin="0,0,30,0" Width="20" Height="20" HorizontalAlignment="Right"/>
@@ -185,9 +184,9 @@
                                   MaxHeight="400" Margin="0,0,3,0" x:Name="searchResultsList">
 
                                 <i:Interaction.Behaviors>
-                                    <core:EventTriggerBehavior EventName="ItemClick">
-                                        <core:InvokeCommandAction Command="{x:Bind ViewModel.AddSearchedVideo}" InputConverter="{StaticResource ItemClickEventArgsToClickedItemConverter}"/>
-                                    </core:EventTriggerBehavior>
+                                    <i:EventTriggerBehavior EventName="ItemClick">
+                                        <i:InvokeCommandAction Command="{x:Bind ViewModel.AddSearchedVideo}" InputConverter="{StaticResource ItemClickEventArgsToClickedItemConverter}"/>
+                                    </i:EventTriggerBehavior>
                                 </i:Interaction.Behaviors>
 
                                 <ListView.ItemTemplate>
@@ -233,9 +232,9 @@
                                         </ani:AnimationSet>
                                     </ani:Explicit.Animations>
                                     <i:Interaction.Behaviors>
-                                        <core:DataTriggerBehavior Binding="{x:Bind ViewModel.ValidUrl}" Value="True">
+                                        <i:DataTriggerBehavior Binding="{x:Bind ViewModel.ValidUrl}" Value="True">
                                             <bhv:StartAnimationAction Animation="{x:Bind RotateInAddIcon, Mode=OneTime}"/>
-                                        </core:DataTriggerBehavior>
+                                        </i:DataTriggerBehavior>
                                     </i:Interaction.Behaviors>
                                 </SymbolIcon>
                                 <SymbolIcon Symbol="Find" Visibility="{x:Bind ViewModel.ValidUrl, Converter={StaticResource BoolToVisibilityConverter}, ConverterParameter=True}">
@@ -249,9 +248,9 @@
                                         </ani:AnimationSet>
                                     </ani:Explicit.Animations>
                                     <i:Interaction.Behaviors>
-                                        <core:DataTriggerBehavior Binding="{x:Bind ViewModel.ValidUrl}" x:Name="rotateInSearchIconTrigger">
+                                        <i:DataTriggerBehavior Binding="{x:Bind ViewModel.ValidUrl}" x:Name="rotateInSearchIconTrigger">
                                             <bhv:StartAnimationAction Animation="{x:Bind RotateInSearchIcon, Mode=OneTime}"/>
-                                        </core:DataTriggerBehavior>
+                                        </i:DataTriggerBehavior>
                                     </i:Interaction.Behaviors>
                                 </SymbolIcon>
                             </Grid>

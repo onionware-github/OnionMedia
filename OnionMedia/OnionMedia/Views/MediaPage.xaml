@@ -18,11 +18,11 @@
     xmlns:c="using:OnionMedia.Core"
     xmlns:m="using:OnionMedia.Core.Models"
     xmlns:uc="using:OnionMedia.UserControls"
-    xmlns:core="using:Microsoft.Xaml.Interactions.Core"
+    xmlns:core="using:Microsoft.Xaml.Interactivity"
     xmlns:i="using:Microsoft.Xaml.Interactivity"
     xmlns:io="using:System.IO"
     xmlns:muxc="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-    xmlns:ctc="using:CommunityToolkit.WinUI.UI.Controls"
+    xmlns:ctc="using:CommunityToolkit.WinUI.Controls"
     xmlns:onionmedia="using:OnionMedia"
     xmlns:vm="using:OnionMedia.Core.ViewModels"
     mc:Ignorable="d"
@@ -318,7 +318,7 @@
 
                                     <!-- FPS -->
                                     <StackPanel Orientation="Horizontal" Spacing="5">
-                                        <NumberBox x:Uid="/MediaPage/fps" PlaceholderText="{x:Bind ViewModel.SelectedItem.MediaInfo.PrimaryVideoStream.FrameRate}" Value="{x:Bind ViewModel.SelectedItem.FPS, Mode=TwoWay}" IsEnabled="{x:Bind ViewModel.VideoEnabled}" MaxWidth="150"/>
+                                        <NumberBox x:Uid="/MediaPage/fps" PlaceholderText="{x:Bind ViewModel.SelectedItem.MediaInfo.PrimaryVideoStream.AverageFrameRate}" Value="{x:Bind ViewModel.SelectedItem.FPS, Mode=TwoWay}" IsEnabled="{x:Bind ViewModel.VideoEnabled}" MaxWidth="150"/>
                                         <DropDownButton KeyTipPlacementMode="Right" VerticalAlignment="Bottom" IsEnabled="{x:Bind ViewModel.VideoEnabled}">
                                             <DropDownButton.Content>
                                                 <SymbolIcon Symbol="More"/>
@@ -391,7 +391,7 @@
                                                   ItemsSource="{x:Bind vm:MediaViewModel.KHzSampleRates, Mode=OneTime}"
                                                   Width="125">
                                             <ComboBox.ItemTemplate>
-                                                <DataTemplate x:DataType="x:Double">
+                                                <DataTemplate x:DataType="x:Object">
                                                     <ContentPresenter Content="{x:Bind Converter={StaticResource SampleRateComboBoxConverter}, Mode=OneTime}"/>
                                                 </DataTemplate>
                                             </ComboBox.ItemTemplate>
@@ -456,7 +456,7 @@
                             </TextBlock>
                             <TextBlock Visibility="{x:Bind ViewModel.SelectedItem.VideoStreamAvailable}">
                                 <Run x:Uid="/MediaPage/framesPerSecond"/>
-                                <Run Text="{x:Bind ViewModel.SelectedItem.MediaInfo.PrimaryVideoStream.FrameRate}"/>
+                                <Run Text="{x:Bind ViewModel.SelectedItem.MediaInfo.PrimaryVideoStream.AverageFrameRate}"/>
                             </TextBlock>
 
                             <StackPanel.Resources>

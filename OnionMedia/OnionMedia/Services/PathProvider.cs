@@ -10,7 +10,10 @@
  */
 
 using OnionMedia.Core.Services;
+using System;
+using System.ComponentModel;
 using System.IO;
+using System.Runtime.InteropServices;
 using Windows.ApplicationModel;
 using Windows.Storage;
 
@@ -18,9 +21,32 @@ namespace OnionMedia.Services;
 
 sealed class PathProvider : IPathProvider
 {
-    public string InstallPath => Package.Current.InstalledLocation.Path;
-    public string LocalPath => ApplicationData.Current.LocalFolder.Path;
-    public string LocalCache => ApplicationData.Current.LocalCacheFolder.Path;
+    private const int AppModelErrorNoPackage = 15700;
+    private const int ErrorInsufficientBuffer = 122;
+
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode)]
+    private static extern int GetCurrentPackageFullName(ref uint packageFullNameLength, IntPtr packageFullName);
+
+    internal static bool HasPackageIdentity
+    {
+        get
+        {
+            uint packageFullNameLength = 0;
+            int result = GetCurrentPackageFullName(ref packageFullNameLength, IntPtr.Zero);
+            if (result == AppModelErrorNoPackage)
+                return false;
+            if (result == ErrorInsufficientBuffer || result == 0)
+                return true;
+
+            throw new Win32Exception(result);
+        }
+    }
+
+    internal static string UnpackagedDataPath => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "OnionMedia");
+
+    public string InstallPath => HasPackageIdentity ? Package.Current.InstalledLocation.Path : AppContext.BaseDirectory;
+    public string LocalPath => HasPackageIdentity ? ApplicationData.Current.LocalFolder.Path : UnpackagedDataPath;
+    public string LocalCache => HasPackageIdentity ? ApplicationData.Current.LocalCacheFolder.Path : Path.Combine(UnpackagedDataPath, "LocalCache");
     public string Tempdir => Path.GetTempPath() + @"\Onionmedia";
     public string ConverterTempdir => Tempdir + @"\Converter";
     public string DownloaderTempdir => Tempdir + @"\Downloader";

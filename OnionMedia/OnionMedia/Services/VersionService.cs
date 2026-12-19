@@ -11,6 +11,8 @@
 
 using OnionMedia.Core.Models;
 using OnionMedia.Core.Services;
+using System;
+using System.Reflection;
 using Windows.ApplicationModel;
 
 namespace OnionMedia.Services
@@ -19,8 +21,18 @@ namespace OnionMedia.Services
     {
         public SoftwareVersion GetCurrentVersion()
         {
-            var version = Package.Current.Id.Version;
-            return new(version.Major, version.Minor, version.Build, version.Revision);
+            if (PathProvider.HasPackageIdentity)
+            {
+                var packageVersion = Package.Current.Id.Version;
+                return new(packageVersion.Major, packageVersion.Minor, packageVersion.Build, packageVersion.Revision);
+            }
+
+            var version = Assembly.GetEntryAssembly()?.GetName().Version ?? throw new InvalidOperationException("The app version is not available.");
+            return new(
+                checked((ushort)version.Major),
+                checked((ushort)version.Minor),
+                checked((ushort)Math.Max(version.Build, 0)),
+                checked((ushort)Math.Max(version.Revision, 0)));
         }
     }
 }

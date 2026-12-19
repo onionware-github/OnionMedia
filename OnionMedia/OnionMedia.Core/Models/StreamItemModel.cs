@@ -27,8 +27,7 @@ using YoutubeDLSharp.Metadata;
 
 namespace OnionMedia.Core.Models
 {
-    [ObservableObject]
-    public partial class StreamItemModel
+    public partial class StreamItemModel : ObservableObject
     {
         /// <summary>
         /// Initializes a new StreamItemModel.
@@ -189,10 +188,10 @@ namespace OnionMedia.Core.Models
         /// Shows the downloadstate
         /// </summary>
         [ObservableProperty]
-        [AlsoNotifyChangeFor(nameof(ProgressInfo))]
-        [AlsoNotifyChangeFor(nameof(Downloading))]
-        [AlsoNotifyChangeFor(nameof(Success))]
-        [AlsoNotifyChangeFor(nameof(Failed))]
+        [NotifyPropertyChangedFor(nameof(ProgressInfo))]
+        [NotifyPropertyChangedFor(nameof(Downloading))]
+        [NotifyPropertyChangedFor(nameof(Success))]
+        [NotifyPropertyChangedFor(nameof(Failed))]
         private Enums.DownloadState downloadState;
 
 

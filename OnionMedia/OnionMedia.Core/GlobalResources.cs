@@ -46,7 +46,7 @@ namespace OnionMedia.Core
         }
 
 
-        private const string DialogResources = "DialogResources";
+        private const string DialogResources = "Dialogs/DialogResources";
         //Shared methods
         public static async Task DisplayFileSaveErrorDialog(uint unauthorizedAccessExceptions, uint directoryNotFoundExceptions, uint notEnoughSpaceExceptions)
         {

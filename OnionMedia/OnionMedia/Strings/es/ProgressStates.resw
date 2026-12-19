@@ -120,6 +120,9 @@
   <data name="Complete" xml:space="preserve">
     <value>Hecho</value>
   </data>
+  <data name="Success" xml:space="preserve">
+    <value>Hecho</value>
+  </data>
   <data name="Downloading" xml:space="preserve">
     <value>Descargando</value>
   </data>

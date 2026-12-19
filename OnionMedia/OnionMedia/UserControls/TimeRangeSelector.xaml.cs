@@ -33,7 +33,7 @@ namespace OnionMedia.UserControls
             this.InitializeComponent();
         }
 
-        public static readonly DependencyProperty TimeSpanGroupProperty = DependencyProperty.Register(nameof(TimeSpanGroup), typeof(TimeSpan), typeof(TimeRangeSelector), new PropertyMetadata(new TimeSpanGroup(new TimeSpan(0, 0, 0))));
+        public static readonly DependencyProperty TimeSpanGroupProperty = DependencyProperty.Register(nameof(TimeSpanGroup), typeof(TimeSpanGroup), typeof(TimeRangeSelector), new PropertyMetadata(new TimeSpanGroup(TimeSpan.Zero)));
         public static readonly DependencyProperty IsReadOnlyProperty = DependencyProperty.Register(nameof(IsReadOnly), typeof(bool), typeof(TimeRangeSelector), new PropertyMetadata(default));
 
         public bool IsReadOnly

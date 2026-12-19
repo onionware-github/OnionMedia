@@ -88,7 +88,7 @@ namespace OnionMedia.Views
 			catch { Debug.WriteLine("Check for update failed."); }
 		}
 
-		[ICommand]
+		[RelayCommand]
 		private async Task InstallUpdatesAsync()
 		{
 			await UpdateService.StartUpdateProcessAsync();

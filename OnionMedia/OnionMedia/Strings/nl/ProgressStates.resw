@@ -62,6 +62,9 @@
 <data name="Complete" xml:space="preserve">
 <value>Klaar</value>
 </data>
+<data name="Success" xml:space="preserve">
+<value>Klaar</value>
+</data>
 <data name="Downloading" xml:space="preserve">
 <value>Downloaden...</value>
 </data>

@@ -20,9 +20,8 @@
     xmlns:behaviors="using:OnionMedia.Behaviors"
     xmlns:local="using:OnionMedia"
     xmlns:c="using:OnionMedia.Core"
-    xmlns:e="using:OnionMedia.Core.Enums"
     xmlns:i="using:Microsoft.Xaml.Interactivity"
-    xmlns:controls="using:CommunityToolkit.WinUI.UI.Controls"
+    xmlns:controls="using:CommunityToolkit.WinUI.Controls"
     SizeChanged="Page_SizeChanged"
     Loaded="OnLoaded">
     <Page.Resources>
@@ -77,8 +76,8 @@
                     <StackPanel x:Name="powerFlyoutPanel">
                         <ComboBox x:Name="actionSelector" Margin="0,10" ItemsSource="{x:Bind ViewModel.PowerOptions}" SelectedItem="{x:Bind ViewModel.SelectedPowerOption, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
                             <ComboBox.ItemTemplate>
-                                <DataTemplate x:DataType="e:PCPowerOption">
-                                    <ContentPresenter Content="{x:Bind Converter={StaticResource ResourceNameToTextConverter}}"/>
+                                <DataTemplate x:DataType="x:Object">
+                                    <TextBlock Text="{x:Bind Converter={StaticResource ResourceNameToTextConverter}, Mode=OneTime}"/>
                                 </DataTemplate>
                             </ComboBox.ItemTemplate>
                         </ComboBox>
@@ -116,10 +115,10 @@
                     <!-- <NavigationViewItem x:Uid="Shell_Playlists" Icon="List" helpers:NavHelper.NavigateTo="OnionMedia.Core.ViewModels.PlaylistsViewModel" /> -->
                 </NavigationView.MenuItems>
                 <NavigationView.HeaderTemplate>
-                    <DataTemplate>
+                    <DataTemplate x:DataType="x:String">
                         <Grid HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
                             <TextBlock
-                        Text="{Binding}"
+                        Text="{x:Bind ToString(), Mode=OneTime}"
                         Style="{ThemeResource TitleTextBlockStyle}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Grid>
                     </DataTemplate>
@@ -128,11 +127,11 @@
                     <behaviors:NavigationViewHeaderBehavior
                 DefaultHeader="{x:Bind ((ContentControl)ViewModel.Selected).Content, Mode=OneWay}">
                         <behaviors:NavigationViewHeaderBehavior.DefaultHeaderTemplate>
-                            <DataTemplate>
+                            <DataTemplate x:DataType="x:String">
                                 <Grid HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
-                                    <TextBlock Text="{Binding}" Style="{ThemeResource TitleTextBlockStyle}"  HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    <TextBlock Text="{x:Bind ToString(), Mode=OneTime}" Style="{ThemeResource TitleTextBlockStyle}"  HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                     <Button Click="ShutdownBtn_OnClick" Grid.Row="1" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-30,10,0" Visibility="{Binding ViewModel.ShowHeaderPowerButton, ElementName=shellPage}">
-                                        <FontIcon FontFamily="{StaticResource SymbolThemeFontFamily}" Glyph="{Binding Glyph, ElementName=shutdownIcon}" Foreground="{Binding Foreground, ElementName=shutdownIcon}"/>
+                                        <FontIcon FontFamily="{StaticResource SymbolThemeFontFamily}" FontSize="14" Glyph="{Binding Glyph, ElementName=shutdownIcon}" Foreground="{Binding Foreground, ElementName=shutdownIcon}"/>
                                     </Button>
                                 </Grid>
                             </DataTemplate>
@@ -148,7 +147,7 @@
                         </NavigationViewItem>
                         <NavigationViewItem Tapped="ShutdownBtn_OnClick" Visibility="{x:Bind ViewModel.ShowHeaderPowerButton, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}, ConverterParameter=True}">
                             <NavigationViewItem.Icon>
-                                <FontIcon x:Name="shutdownIcon" FontFamily="{StaticResource SymbolThemeFontFamily}" Glyph="&#xE7E8;"/>
+                                <FontIcon x:Name="shutdownIcon" FontFamily="{StaticResource SymbolThemeFontFamily}" FontSize="14" Glyph="&#xE7E8;"/>
                             </NavigationViewItem.Icon>
                         </NavigationViewItem>
                     </StackPanel>

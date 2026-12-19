@@ -4,15 +4,20 @@ using System.Threading.Tasks;
 using Microsoft.UI.Xaml;
 
 using OnionMedia.Contracts.Services;
+using OnionMedia.Core.Services;
 using OnionMedia.Helpers;
-
-using Windows.Storage;
 
 namespace OnionMedia.Services
 {
     public class ThemeSelectorService : IThemeSelectorService
     {
         private const string SettingsKey = "AppBackgroundRequestedTheme";
+        private readonly ISettingsService settingsService;
+
+        public ThemeSelectorService(ISettingsService settingsService)
+        {
+            this.settingsService = settingsService;
+        }
 
         public ElementTheme Theme { get; set; } = ElementTheme.Default;
 
@@ -43,7 +48,7 @@ namespace OnionMedia.Services
         private async Task<ElementTheme> LoadThemeFromSettingsAsync()
         {
             ElementTheme cacheTheme = ElementTheme.Default;
-            string themeName = await ApplicationData.Current.LocalSettings.ReadAsync<string>(SettingsKey);
+            string themeName = settingsService.GetSetting(SettingsKey) as string;
 
             if (!string.IsNullOrEmpty(themeName))
             {
@@ -55,7 +60,8 @@ namespace OnionMedia.Services
 
         private async Task SaveThemeInSettingsAsync(ElementTheme theme)
         {
-            await ApplicationData.Current.LocalSettings.SaveAsync(SettingsKey, theme.ToString());
+            settingsService.SetSetting(SettingsKey, theme.ToString());
+            await Task.CompletedTask;
         }
     }
 }

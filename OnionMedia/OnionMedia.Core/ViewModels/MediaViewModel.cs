@@ -30,8 +30,7 @@ using OnionMedia.Core.Services;
 
 namespace OnionMedia.Core.ViewModels
 {
-    [ObservableObject]
-    public sealed partial class MediaViewModel
+    public sealed partial class MediaViewModel : ObservableObject
     {
         public MediaViewModel(IDialogService dialogService, IDispatcherService dispatcher, IConversionPresetDialog conversionPresetDialog, IFiletagEditorDialog filetagEditorDialog, IToastNotificationService toastNotificationService, ITaskbarProgressService taskbarProgressService)
         {
@@ -245,7 +244,7 @@ namespace OnionMedia.Core.ViewModels
         }
 
         [ObservableProperty]
-        [AlsoNotifyChangeFor(nameof(CanExecuteConversion))]
+        [NotifyPropertyChangedFor(nameof(CanExecuteConversion))]
         private bool addingFiles;
 
         [ObservableProperty]
@@ -486,7 +485,7 @@ namespace OnionMedia.Core.ViewModels
             }
         }
 
-        [ICommand]
+        [RelayCommand]
         public void SetResolution(Resolution res)
         {
             if (SelectedItem is null) return;
@@ -528,7 +527,7 @@ namespace OnionMedia.Core.ViewModels
         }
 
         private bool allCanceled = false;
-        [ICommand]
+        [RelayCommand]
         private void CancelAll()
         {
             Files.Where(f => f.ConversionState is FFmpegConversionState.None or FFmpegConversionState.Converting or FFmpegConversionState.Moving)
@@ -537,7 +536,7 @@ namespace OnionMedia.Core.ViewModels
             allCanceled = true;
         }
 
-        [ICommand]
+        [RelayCommand]
         private void RemoveAll()
         {
             CancelAll();
@@ -546,7 +545,7 @@ namespace OnionMedia.Core.ViewModels
 
         private readonly string conversionPresetsPath = Path.Combine(pathProvider.LocalPath, "Media", "ConversionPresets.json");
         private const string resources = "Resources";
-        private const string dialogResources = "DialogResources";
-        private const string deletePresetDialog = "DeletePresetDialog";
+        private const string dialogResources = "Dialogs/DialogResources";
+        private const string deletePresetDialog = "Dialogs/DeletePresetDialog";
     }
 }

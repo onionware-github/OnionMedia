@@ -21,8 +21,7 @@ using System.Threading.Tasks;
 
 namespace OnionMedia.Core.Models
 {
-    [ObservableObject]
-    public partial class ConversionPreset
+    public partial class ConversionPreset : ObservableObject
     {
         public ConversionPreset()
         {

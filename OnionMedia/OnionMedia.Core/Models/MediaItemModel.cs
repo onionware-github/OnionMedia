@@ -27,8 +27,7 @@ using FFMpegCore;
 
 namespace OnionMedia.Core.Models
 {
-    [ObservableObject]
-    public sealed partial class MediaItemModel
+    public sealed partial class MediaItemModel : ObservableObject
     {
         private MediaItemModel(MediaFile mediaFile, IMediaAnalysis mediaAnalysis)
         {
@@ -44,7 +43,7 @@ namespace OnionMedia.Core.Models
                 {
                     (AspectRatioWidth, AspectRatioHeight) = ReduceFraction(new((int)Width, (int)Height));
                 }
-                FPS = MediaInfo.PrimaryVideoStream.FrameRate;
+                FPS = MediaInfo.PrimaryVideoStream.AverageFrameRate;
             }
             else if (AudioStreamAvailable) AudioOnly = true;
 
@@ -250,7 +249,7 @@ namespace OnionMedia.Core.Models
                 else if (IsHardwareAcceleratedCodec(videoCodec))
                     argBuilder.Append($"-b:v {(MediaInfo.PrimaryVideoStream.BitRate > 0 ? MediaInfo.PrimaryVideoStream.BitRate : GlobalResources.CalculateVideoBitrate(MediaFile.FileInfo.FullName, MediaInfo))} ");
                 //Framerate
-                if (FPS > 0 && FPS != MediaInfo.PrimaryVideoStream.FrameRate)
+                if (FPS > 0 && FPS != MediaInfo.PrimaryVideoStream.AverageFrameRate)
                     argBuilder.Append($"-r {FPS.ToString().Replace(',', '.')} ");
             }
             if (AudioStreamAvailable && options.AudioAvailable)
@@ -429,7 +428,7 @@ namespace OnionMedia.Core.Models
             ConversionState = FFmpegConversionState.None;
         }
 
-        [ICommand]
+        [RelayCommand]
         private async Task EditSpecificConversionOptions()
         {
             var dlgResult = UseCustomOptions ? await customPresetSelectorDialog.ShowCustomPresetSelectorDialogAsync(CustomOptions) : await customPresetSelectorDialog.ShowCustomPresetSelectorDialogAsync();
