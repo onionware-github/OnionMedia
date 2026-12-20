@@ -1,14 +1,14 @@
-﻿using Newtonsoft.Json;
+using System.Text.Json.Serialization;
 
 namespace YoutubeDLSharp.Metadata
 {
     public class SubtitleData
     {
-        [JsonProperty("ext")]
+        [JsonPropertyName("ext")]
         public string Ext { get; set; }
-        [JsonProperty("data")]
+        [JsonPropertyName("data")]
         public string Data { get; set; }
-        [JsonProperty("url")]
+        [JsonPropertyName("url")]
         public string Url { get; set; }
     }
 }

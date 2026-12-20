@@ -26,7 +26,6 @@ using System.Net.Http;
 using YoutubeDLSharp;
 using YoutubeDLSharp.Options;
 using YoutubeDLSharp.Metadata;
-using Newtonsoft.Json;
 using System.Text;
 using System.Drawing;
 using FFMpegCore;
@@ -654,7 +653,7 @@ namespace OnionMedia.Core.Classes
 			foreach (var line in output.Split('\n'))
 			{
 				cToken.ThrowIfCancellationRequested();
-				try { videos.Add(JsonConvert.DeserializeObject<SelectableVideo>(line.Trim())); }
+				try { videos.Add(SelectableVideo.FromYtDlpJson(line.Trim())); }
 				catch { continue; }
 			}
 

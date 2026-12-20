@@ -1,14 +1,24 @@
-﻿using System;
-using System.Diagnostics;
+using System;
 using System.Runtime.InteropServices;
+using System.Runtime.InteropServices.Marshalling;
 using OnionMedia.Core.Enums;
 using OnionMedia.Core.Services;
 
 namespace OnionMedia.Services;
 
-sealed class TaskbarProgressService : ITaskbarProgressService
+sealed partial class TaskbarProgressService : ITaskbarProgressService
 {
+    private static readonly StrategyBasedComWrappers comWrappers = new();
+    private static nint taskbarUnknown;
+    private static readonly Lazy<ITaskbarList3> taskbar = new(CreateTaskbar);
+
+    private readonly IDispatcherService dispatcher;
     private Type currentVmType;
+
+    public TaskbarProgressService(IDispatcherService dispatcher)
+    {
+        this.dispatcher = dispatcher;
+    }
 
     public ProgressBarState CurrentState { get; private set; }
 
@@ -18,24 +28,30 @@ sealed class TaskbarProgressService : ITaskbarProgressService
         if (progress < 0) progress = 0;
         if (progress > 100) progress = 100;
 
-        var val = (ulong)Math.Round(progress, 0);
-        SetTaskbarState(TBPFLAG.TBPF_NORMAL);
-        SetTaskbarProgress(val);
+        var value = (ulong)Math.Round(progress, 0);
         CurrentState = ProgressBarState.Loading;
+        dispatcher.Enqueue(() =>
+        {
+            SetTaskbarState(TaskbarProgressFlag.TBPF_NORMAL);
+            SetTaskbarProgress(value);
+        });
     }
 
     public void UpdateState(Type senderType, ProgressBarState state)
     {
         if (senderType != currentVmType) return;
 
-        if (state is ProgressBarState.Error)
-            SetTaskbarProgress(100);
-
-        if (state is ProgressBarState.None)
-            SetTaskbarProgress(0);
-
-        SetTaskbarState(ConvertToTBPFLAG(state));
         CurrentState = state;
+        dispatcher.Enqueue(() =>
+        {
+            if (state is ProgressBarState.Error)
+                SetTaskbarProgress(100);
+
+            if (state is ProgressBarState.None)
+                SetTaskbarProgress(0);
+
+            SetTaskbarState(ConvertToTaskbarFlag(state));
+        });
     }
 
     public void SetType(Type type)
@@ -44,70 +60,78 @@ sealed class TaskbarProgressService : ITaskbarProgressService
         currentVmType = type;
     }
 
-
     private static void SetTaskbarProgress(ulong progress)
     {
         var hwnd = WinRT.Interop.WindowNative.GetWindowHandle(App.MainWindow);
-        taskbar.SetProgressValue(hwnd, progress, 100);
+        Marshal.ThrowExceptionForHR(taskbar.Value.SetProgressValue(hwnd, progress, 100));
     }
 
-    private static void SetTaskbarState(TBPFLAG state)
+    private static void SetTaskbarState(TaskbarProgressFlag state)
     {
         var hwnd = WinRT.Interop.WindowNative.GetWindowHandle(App.MainWindow);
-        taskbar.SetProgressState(hwnd, state);
+        Marshal.ThrowExceptionForHR(taskbar.Value.SetProgressState(hwnd, state));
     }
 
-    private static ITaskbarList3 taskbar = (ITaskbarList3)new TaskbarInstance();
-
-    private enum TBPFLAG
+    private static ITaskbarList3 CreateTaskbar()
     {
-        TBPF_NOPROGRESS = 0,
-        TBPF_INDETERMINATE = 0x1,
-        TBPF_NORMAL = 0x2,
-        TBPF_ERROR = 0x4,
-        TBPF_PAUSED = 0x8
+        var classId = new Guid("56fdf344-fd6d-11d0-958a-006097c9a090");
+        var interfaceId = new Guid("ea1afb91-9e28-4b86-90e9-9e9f8a5eefaf");
+        Marshal.ThrowExceptionForHR(CoCreateInstance(in classId, nint.Zero, 1, in interfaceId, out taskbarUnknown));
+
+        var instance = (ITaskbarList3)comWrappers.GetOrCreateObjectForComInstance(
+            taskbarUnknown,
+            CreateObjectFlags.None);
+        Marshal.ThrowExceptionForHR(instance.HrInit());
+        return instance;
     }
 
-    private static TBPFLAG ConvertToTBPFLAG(ProgressBarState state) => state switch
+    private static TaskbarProgressFlag ConvertToTaskbarFlag(ProgressBarState state) => state switch
     {
-        ProgressBarState.Error => TBPFLAG.TBPF_ERROR,
-        ProgressBarState.Indeterminate => TBPFLAG.TBPF_INDETERMINATE,
-        ProgressBarState.Loading => TBPFLAG.TBPF_NORMAL,
-        ProgressBarState.None => TBPFLAG.TBPF_NOPROGRESS,
-        ProgressBarState.Paused => TBPFLAG.TBPF_PAUSED,
-        _ => TBPFLAG.TBPF_NOPROGRESS
+        ProgressBarState.Error => TaskbarProgressFlag.TBPF_ERROR,
+        ProgressBarState.Indeterminate => TaskbarProgressFlag.TBPF_INDETERMINATE,
+        ProgressBarState.Loading => TaskbarProgressFlag.TBPF_NORMAL,
+        ProgressBarState.None => TaskbarProgressFlag.TBPF_NOPROGRESS,
+        ProgressBarState.Paused => TaskbarProgressFlag.TBPF_PAUSED,
+        _ => TaskbarProgressFlag.TBPF_NOPROGRESS
     };
 
-    [ComImport()]
-    [Guid("ea1afb91-9e28-4b86-90e9-9e9f8a5eefaf")]
-    [InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
-    private interface ITaskbarList3
-    {
-        // ITaskbarList
-        [PreserveSig]
-        void HrInit();
-        [PreserveSig]
-        void AddTab(IntPtr hwnd);
-        [PreserveSig]
-        void DeleteTab(IntPtr hwnd);
-        [PreserveSig]
-        void ActivateTab(IntPtr hwnd);
-        [PreserveSig]
-        void SetActiveAlt(IntPtr hwnd);
+    [LibraryImport("ole32.dll", EntryPoint = "CoCreateInstance")]
+    private static partial int CoCreateInstance(
+        in Guid classId,
+        nint outer,
+        uint context,
+        in Guid interfaceId,
+        out nint instance);
+}
 
-        // ITaskbarList2
-        [PreserveSig]
-        void MarkFullscreenWindow(IntPtr hwnd, [MarshalAs(UnmanagedType.Bool)] bool fFullscreen);
+internal enum TaskbarProgressFlag
+{
+    TBPF_NOPROGRESS = 0,
+    TBPF_INDETERMINATE = 1,
+    TBPF_NORMAL = 2,
+    TBPF_ERROR = 4,
+    TBPF_PAUSED = 8
+}
 
-        // ITaskbarList3
-        [PreserveSig]
-        void SetProgressValue(IntPtr hwnd, UInt64 ullCompleted, UInt64 ullTotal);
-        [PreserveSig]
-        void SetProgressState(IntPtr hwnd, TBPFLAG state);
-    }
-
-    [ComImport()]
-    [Guid("56fdf344-fd6d-11d0-958a-006097c9a090")]
-    [ClassInterface(ClassInterfaceType.None)]
-    private class TaskbarInstance {}
+[GeneratedComInterface]
+[Guid("ea1afb91-9e28-4b86-90e9-9e9f8a5eefaf")]
+[InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+internal partial interface ITaskbarList3
+{
+    [PreserveSig]
+    int HrInit();
+    [PreserveSig]
+    int AddTab(nint hwnd);
+    [PreserveSig]
+    int DeleteTab(nint hwnd);
+    [PreserveSig]
+    int ActivateTab(nint hwnd);
+    [PreserveSig]
+    int SetActiveAlt(nint hwnd);
+    [PreserveSig]
+    int MarkFullscreenWindow(nint hwnd, int fullscreen);
+    [PreserveSig]
+    int SetProgressValue(nint hwnd, ulong completed, ulong total);
+    [PreserveSig]
+    int SetProgressState(nint hwnd, TaskbarProgressFlag state);
 }

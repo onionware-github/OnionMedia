@@ -14,7 +14,7 @@ using System;
 
 namespace OnionMedia.ValueConverters
 {
-    sealed class TimeSpanToStringConverter : IValueConverter
+    sealed partial class TimeSpanToStringConverter : IValueConverter
     {
         public object Convert(object value, Type targetType, object parameter, string language)
         {

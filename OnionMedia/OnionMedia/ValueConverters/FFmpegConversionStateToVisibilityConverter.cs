@@ -16,7 +16,7 @@ using System;
 
 namespace OnionMedia.ValueConverters
 {
-    sealed class FFmpegConversionStateToVisibilityConverter : IValueConverter
+    sealed partial class FFmpegConversionStateToVisibilityConverter : IValueConverter
     {
         /// <summary>
         /// Visibility.Visible, when <paramref name="value"/> matches <paramref name="parameter", otherwise Visibility.Collapsed. Write a '!' to the beginning of the parameter to inverse the result./>

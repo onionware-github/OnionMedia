@@ -8,9 +8,12 @@
 		<Platforms>x86;x64;arm64</Platforms>
 		<RuntimeIdentifiers>win-x86;win-x64;win-arm64</RuntimeIdentifiers>
 		<UseWinUI>true</UseWinUI>
+		<AllowUnsafeBlocks>true</AllowUnsafeBlocks>
 		<WindowsPackageType>None</WindowsPackageType>
 		<WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
 		<EnableMsixTooling>true</EnableMsixTooling>
+		<PublishAot Condition="'$(PublishProfile)' == 'win-x64-aot'">true</PublishAot>
+		<JsonSerializerIsReflectionEnabledByDefault Condition="'$(PublishAot)' == 'true'">true</JsonSerializerIsReflectionEnabledByDefault>
 		<SupportedOSPlatformVersion>10.0.18362.0</SupportedOSPlatformVersion>
 		<AssemblyVersion>1.3.0.0</AssemblyVersion>
 	</PropertyGroup>
@@ -106,11 +109,17 @@
 	</ItemGroup>
 
 	<ItemGroup>
+		<Content Update="Data\**\*;ExternalBinaries\**\*;licenses\**\*">
+			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+			<CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+		</Content>
+	</ItemGroup>
+
+	<ItemGroup>
 		<PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
 		<PackageReference Include="CommunityToolkit.WinUI.Extensions" Version="8.3.261208" />
 		<PackageReference Include="CommunityToolkit.WinUI.Controls.Primitives" Version="8.3.261208" />
 		<PackageReference Include="CommunityToolkit.WinUI.Controls.RangeSelector" Version="8.3.261208" />
-		<PackageReference Include="CommunityToolkit.WinUI.Notifications" Version="7.1.2" />
 		<PackageReference Include="CommunityToolkit.WinUI.Animations" Version="8.3.261208" />
 		<PackageReference Include="CommunityToolkit.WinUI.Behaviors" Version="8.3.261208" />
 		<PackageReference Include="Jab" Version="0.12.0" />
@@ -210,6 +219,10 @@
 	<ItemGroup>
 		<ProjectReference Include="..\..\YoutubeDLSharp-master\YoutubeDLSharp\YoutubeDLSharp.csproj" />
 		<ProjectReference Include="..\OnionMedia.Core\OnionMedia.Core.csproj" />
+	</ItemGroup>
+	<ItemGroup Condition="'$(PublishAot)' == 'true'">
+		<TrimmerRootAssembly Include="FFMpegCore" />
+		<RdXmlFile Include="..\NativeAot\rd.xml" />
 	</ItemGroup>
 
 	<ItemGroup>

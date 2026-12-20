@@ -10,8 +10,10 @@
  */
 
 using CommunityToolkit.Mvvm.DependencyInjection;
-using CommunityToolkit.WinUI.Notifications;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Windows.AppLifecycle;
+using Microsoft.Windows.AppNotifications;
+using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 
 using OnionMedia.Activation;
@@ -20,13 +22,14 @@ using OnionMedia.Services;
 using OnionMedia.ViewModels;
 using OnionMedia.Views;
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Text.Json;
+using System.Threading.Tasks;
 using WinRT;
-using Windows.Foundation.Collections;
 using Windows.Globalization;
 using Windows.System;
 using Windows.System.UserProfile;
@@ -46,6 +49,12 @@ namespace OnionMedia
 {
     public partial class App : Application
     {
+        private const string AppNotificationActivationArgument = "----AppNotificationActivated:";
+        private readonly TaskCompletionSource<bool> _notificationActivationProcessed =
+            new(TaskCreationOptions.RunContinuationsAsynchronously);
+        private Microsoft.UI.Dispatching.DispatcherQueue _dispatcherQueue;
+        private bool _launchedFromAppNotification;
+
         public static Window MainWindow { get; set; } = new Window() { Title = "OnionMedia" };
         public static YouTubeDownloaderViewModel DownloaderViewModel => Ioc.Default.GetService<YouTubeDownloaderViewModel>();
 
@@ -68,61 +77,147 @@ namespace OnionMedia
         protected override async void OnLaunched(LaunchActivatedEventArgs args)
         {
             base.OnLaunched(args);
-            var activationService = Ioc.Default.GetService<IActivationService>();
+            _dispatcherQueue = Microsoft.UI.Dispatching.DispatcherQueue.GetForCurrentThread()
+                ?? throw new InvalidOperationException("The app UI dispatcher is unavailable.");
+
+            _launchedFromAppNotification =
+                args.Arguments.StartsWith(AppNotificationActivationArgument, StringComparison.OrdinalIgnoreCase) ||
+                Environment.GetCommandLineArgs()
+                    .Any(argument => argument.StartsWith(AppNotificationActivationArgument, StringComparison.OrdinalIgnoreCase));
+
+            RegisterAppNotifications();
 
             try
             {
-                // Listen to notification activation
-                ToastNotificationManagerCompat.OnActivated += async toastArgs =>
+                var activatedArgs = AppInstance.GetCurrent().GetActivatedEventArgs();
+                if (activatedArgs.Kind == ExtendedActivationKind.AppNotification &&
+                    activatedArgs.Data is AppNotificationActivatedEventArgs notificationArgs)
                 {
-                    // Obtain the arguments from the notification
-                    ToastArguments args = ToastArguments.Parse(toastArgs.Argument);
-
-                    // Obtain any user input (text boxes, menu selections) from the notification
-                    ValueSet userInput = toastArgs.UserInput;
-
-                    Debug.WriteLine("Toast activated!");
-
-                    if (args.Contains("action", "play"))
-                    {
-                        string filepath = args.Get("filepath");
-                        Debug.WriteLine(filepath);
-
-                        if (File.Exists(filepath))
-                            await Launcher.LaunchUriAsync(new Uri(filepath));
-                    }
-                    else if (args.Contains("action", "open path"))
-                    {
-                        string folderpath = Path.GetDirectoryName(args.Get("folderpath"));
-
-                        //Select the new files
-                        FolderLauncherOptions folderLauncherOptions = new();
-                        if (args.TryGetValue("filenames", out string filenames))
-                            foreach (var file in filenames.Split('\n'))
-                                folderLauncherOptions.ItemsToSelect.Add(await StorageFile.GetFileFromPathAsync(Path.Combine(folderpath, file)));
-
-                        if (Directory.Exists(folderpath))
-                            await Launcher.LaunchFolderPathAsync(folderpath, folderLauncherOptions);
-                    }
-
-                    if (ToastNotificationManagerCompat.WasCurrentProcessToastActivated())
-                        Environment.Exit(0);
-                };
+                    _launchedFromAppNotification = true;
+                    await CompleteNotificationActivationAsync(new Dictionary<string, string>(notificationArgs.Arguments));
+                    Exit();
+                    return;
+                }
             }
             catch (Exception ex)
             {
-                Debug.WriteLine(ex.Message);
+                Trace.TraceError($"Could not retrieve activation data from AppInstance: {ex}");
+            }
+
+            if (_launchedFromAppNotification)
+            {
+                var activationCompleted = await Task.WhenAny(
+                    _notificationActivationProcessed.Task,
+                    Task.Delay(TimeSpan.FromSeconds(15)));
+                if (activationCompleted != _notificationActivationProcessed.Task)
+                {
+                    Trace.TraceError("Timed out waiting for app notification activation.");
+                }
+                Exit();
+                return;
+            }
+
+            var activationService = Ioc.Default.GetService<IActivationService>();
+            var ffmpegStartup = IoC.Default.GetService<IFFmpegStartup>();
+            await ffmpegStartup.InitializeFormatsAndCodecsAsync();
+            CenterMainWindow();
+            SubClassing();
+            await activationService.ActivateAsync(args);
+            TrySetSystemBackdrop();
+        }
+
+        private void RegisterAppNotifications()
+        {
+            AppNotificationManager manager = null;
+            var subscribed = false;
+            try
+            {
+                manager = AppNotificationManager.Default;
+                manager.NotificationInvoked += OnNotificationInvoked;
+                subscribed = true;
+                manager.Register();
+            }
+            catch (Exception ex)
+            {
+                if (subscribed)
+                    manager.NotificationInvoked -= OnNotificationInvoked;
+                Trace.TraceError($"Failed to register app notifications: {ex}");
+            }
+        }
+
+        private void OnNotificationInvoked(AppNotificationManager sender, AppNotificationActivatedEventArgs args)
+        {
+            try
+            {
+                var arguments = new Dictionary<string, string>(args.Arguments);
+                if (!_dispatcherQueue.TryEnqueue(() => _ = CompleteNotificationActivationAsync(arguments)))
+                {
+                    Trace.TraceError("Could not dispatch app notification activation to the UI thread.");
+                    if (_launchedFromAppNotification)
+                        _notificationActivationProcessed.TrySetResult(false);
+                }
+            }
+            catch (Exception ex)
+            {
+                Trace.TraceError($"Failed to process app notification activation: {ex}");
+            }
+        }
+
+        private async Task CompleteNotificationActivationAsync(Dictionary<string, string> arguments)
+        {
+            try
+            {
+                await HandleNotificationActivationAsync(arguments);
+            }
+            catch (Exception ex)
+            {
+                Trace.TraceError($"Failed to complete app notification activation: {ex}");
             }
             finally
             {
-                var ffmpegStartup = IoC.Default.GetService<IFFmpegStartup>();
-                await ffmpegStartup.InitializeFormatsAndCodecsAsync();
-                CenterMainWindow();
-                SubClassing();
-                await activationService.ActivateAsync(args);
+                if (_launchedFromAppNotification)
+                    _notificationActivationProcessed.TrySetResult(true);
+            }
+        }
 
-                //Enable Mica
-                TrySetSystemBackdrop();
+        private async Task HandleNotificationActivationAsync(Dictionary<string, string> arguments)
+        {
+            try
+            {
+                if (!arguments.TryGetValue("action", out var action))
+                    return;
+
+                var actionStarted = false;
+                if (action == "play" &&
+                    arguments.TryGetValue("filepath", out var filepath) &&
+                    File.Exists(filepath))
+                {
+                    actionStarted = await Launcher.LaunchUriAsync(new Uri(filepath));
+                }
+                else if (action == "open path" &&
+                    arguments.TryGetValue("folderpath", out var folderpath) &&
+                    Directory.Exists(folderpath))
+                {
+                    var folderLauncherOptions = new FolderLauncherOptions();
+                    if (arguments.TryGetValue("filenames", out var filenames))
+                    {
+                        foreach (var filename in filenames.Split('\n', StringSplitOptions.RemoveEmptyEntries))
+                        {
+                            var selectedFilePath = Path.Combine(folderpath, filename.Trim());
+                            if (File.Exists(selectedFilePath))
+                                folderLauncherOptions.ItemsToSelect.Add(await StorageFile.GetFileFromPathAsync(selectedFilePath));
+                        }
+                    }
+
+                    actionStarted = await Launcher.LaunchFolderPathAsync(folderpath, folderLauncherOptions);
+                }
+
+                if (!actionStarted)
+                    Trace.TraceError($"App notification action could not be launched: {action}");
+            }
+            catch (Exception ex)
+            {
+                Trace.TraceError($"Failed to handle app notification activation: {ex}");
             }
         }
 
@@ -221,7 +316,7 @@ namespace OnionMedia
         private void SubClassing()
         {
             //Get the Window's HWND
-            var hwnd = MainWindow.As<IWindowNative>().WindowHandle;
+            var hwnd = WinRT.Interop.WindowNative.GetWindowHandle(MainWindow);
 
             newWndProc = new WinProc(NewWindowProc);
             oldWndProc = SetWindowLongPtr(hwnd, PInvoke.User32.WindowLongIndexFlags.GWL_WNDPROC, newWndProc);
@@ -257,15 +352,6 @@ namespace OnionMedia
             }
             return CallWindowProc(oldWndProc, hWnd, Msg, wParam, lParam);
         }
-
-
-        [ComImport]
-        [InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
-        [Guid("EECDBF0E-BAE9-4CB6-A68E-9598E1CB57BB")]
-        internal interface IWindowNative
-        {
-            IntPtr WindowHandle { get; }
-        }
     }
 }
 class WindowsSystemDispatcherQueueHelper
@@ -279,9 +365,9 @@ class WindowsSystemDispatcherQueueHelper
     }
 
     [DllImport("CoreMessaging.dll")]
-    private static extern int CreateDispatcherQueueController([In] DispatcherQueueOptions options, [In, Out, MarshalAs(UnmanagedType.IUnknown)] ref object dispatcherQueueController);
+    private static extern int CreateDispatcherQueueController([In] DispatcherQueueOptions options, out IntPtr dispatcherQueueController);
 
-    object m_dispatcherQueueController = null;
+    private IntPtr m_dispatcherQueueController;
     public void EnsureWindowsSystemDispatcherQueueController()
     {
         if (Windows.System.DispatcherQueue.GetForCurrentThread() != null)
@@ -290,14 +376,16 @@ class WindowsSystemDispatcherQueueHelper
             return;
         }
 
-        if (m_dispatcherQueueController == null)
+        if (m_dispatcherQueueController == IntPtr.Zero)
         {
             DispatcherQueueOptions options;
-            options.dwSize = Marshal.SizeOf(typeof(DispatcherQueueOptions));
+            options.dwSize = Marshal.SizeOf<DispatcherQueueOptions>();
             options.threadType = 2;    // DQTYPE_THREAD_CURRENT
             options.apartmentType = 2; // DQTAT_COM_STA
 
-            CreateDispatcherQueueController(options, ref m_dispatcherQueueController);
+            int result = CreateDispatcherQueueController(options, out m_dispatcherQueueController);
+            if (result < 0)
+                Marshal.ThrowExceptionForHR(result);
         }
     }
 }

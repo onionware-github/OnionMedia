@@ -23,7 +23,8 @@ using OnionMedia.Views;
 
 namespace OnionMedia.ViewModels
 {
-    public class ShellViewModel : ObservableRecipient
+    [Microsoft.UI.Xaml.Data.Bindable]
+    public class ShellViewModel : ObservableObject
     {
         private bool _isBackEnabled;
         private bool _shutdownTipIsOpen;
@@ -92,6 +93,8 @@ namespace OnionMedia.ViewModels
         {
             IsBackEnabled = NavigationService.CanGoBack;
             AppSettings.Instance.DownloaderPageIsOpen = e.SourcePageType == typeof(YouTubeDownloaderPage);
+            SetProgressBarSenderType(e.SourcePageType);
+
             if (e.SourcePageType == typeof(SettingsPage))
             {
                 Selected = NavigationViewService.SettingsItem;
@@ -102,21 +105,20 @@ namespace OnionMedia.ViewModels
             if (selectedItem == null) return;
 
             Selected = selectedItem;
-
-            SetProgressBarSenderType(e.SourcePageType);
         }
 
         
         private void SetProgressBarSenderType(Type sourcePageType)
         {
             taskbarProgressService ??= IoC.Default.GetService<ITaskbarProgressService>();
-            if (taskbarProgressService == null || sourcePageType == null) return;
+            if (taskbarProgressService == null) return;
             
-            if (sourcePageType == typeof(MediaPage) && IoC.Default.GetService<MediaViewModel>()?.StartConversionCommand.IsRunning == true)
+            if (sourcePageType == typeof(MediaPage))
                 taskbarProgressService.SetType(typeof(MediaViewModel));
-            
-            if (sourcePageType == typeof(YouTubeDownloaderPage) && IoC.Default.GetService<YouTubeDownloaderViewModel>()?.DownloadFileCommand.IsRunning == true)
+            else if (sourcePageType == typeof(YouTubeDownloaderPage))
                 taskbarProgressService.SetType(typeof(YouTubeDownloaderViewModel));
+            else
+                taskbarProgressService.SetType(null);
         }
         private ITaskbarProgressService taskbarProgressService;
     }

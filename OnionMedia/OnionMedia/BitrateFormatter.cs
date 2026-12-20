@@ -13,7 +13,7 @@ using Windows.Globalization.NumberFormatting;
 
 namespace OnionMedia
 {
-    public sealed class BitrateFormatter : INumberFormatter2, INumberParser
+    public sealed partial class BitrateFormatter : INumberFormatter2, INumberParser
     {
         private BitrateFormatter() { }
         public static BitrateFormatter Instance { get; } = new BitrateFormatter();

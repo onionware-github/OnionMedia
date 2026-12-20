@@ -15,7 +15,7 @@ using System;
 
 namespace OnionMedia.ValueConverters
 {
-    sealed class EqualsVisibilityConverter : IValueConverter
+    sealed partial class EqualsVisibilityConverter : IValueConverter
     {
         public object Convert(object value, Type targetType, object parameter, string language)
         {

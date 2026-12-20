@@ -36,10 +36,20 @@ namespace OnionMedia.Services
             var resourceMap = resourceManager.MainResourceMap;
             if (sectionName != null)
             {
-                var sectionMap = resourceMap.TryGetSubtree(GetSectionMapName(sectionName));
+                var normalizedSectionName = sectionName.Trim('/', '\\');
+                var sectionMap = resourceMap.TryGetSubtree(normalizedSectionName);
                 var sectionCandidate = sectionMap?.TryGetValue(resourceName);
                 if (sectionCandidate != null)
                     return sectionCandidate.ValueAsString;
+
+                var sectionMapName = GetSectionMapName(normalizedSectionName);
+                if (!String.Equals(sectionMapName, normalizedSectionName, StringComparison.Ordinal))
+                {
+                    sectionMap = resourceMap.TryGetSubtree(sectionMapName);
+                    sectionCandidate = sectionMap?.TryGetValue(resourceName);
+                    if (sectionCandidate != null)
+                        return sectionCandidate.ValueAsString;
+                }
             }
 
             var candidate = resourceMap.TryGetValue(resourceName);

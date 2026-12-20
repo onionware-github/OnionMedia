@@ -15,7 +15,7 @@ using System;
 
 namespace OnionMedia.ValueConverters
 {
-    sealed class BoolToVisibilityConverter : IValueConverter
+    sealed partial class BoolToVisibilityConverter : IValueConverter
     {
         /// <summary>
         /// Converts a bool to a Visibility.

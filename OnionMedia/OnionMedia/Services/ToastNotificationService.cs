@@ -9,15 +9,16 @@
  * You should have received a copy of the GNU Affero General Public License along with OnionMedia. If not, see <https://www.gnu.org/licenses/>.
  */
 
-using CommunityToolkit.WinUI.Notifications;
+using Microsoft.Windows.AppNotifications;
+using Microsoft.Windows.AppNotifications.Builder;
 using OnionMedia.Core.Extensions;
 using OnionMedia.Core.Models;
 using OnionMedia.Core.Services;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
-using System.Text;
 using YoutubeDLSharp.Metadata;
 
 namespace OnionMedia.Services
@@ -26,92 +27,104 @@ namespace OnionMedia.Services
     {
         public void SendConversionDoneNotification(MediaItemModel mediafile, string filepath, string thumbnailpath)
         {
-            new ToastContentBuilder()
+            var builder = CreateBuilder("conversionMsgs")
                 .AddText("conversionDone".GetLocalized("Resources"))
                 .AddText(mediafile.Title)
-                .AddText(mediafile.FileTags.Artist)
-                .AddInlineImage(new Uri(thumbnailpath))
-                .AddButton(new ToastButton()
-                    .SetContent("playFile".GetLocalized("Resources"))
+                .AddText(mediafile.FileTags.Artist);
+
+            AddInlineImage(builder, thumbnailpath);
+            builder
+                .AddButton(new AppNotificationButton("playFile".GetLocalized("Resources"))
                     .AddArgument("action", "play")
-                    .AddArgument("filepath", filepath)
-                    .SetBackgroundActivation())
-                .AddButton(new ToastButton()
-                    .SetContent("openFolder".GetLocalized("Resources"))
-                    .AddArgument("action", "open path")
-                    .AddArgument("folderpath", filepath))
-                .AddArgument("filenames", Path.GetFileName(filepath))
-                .SetBackgroundActivation()
-                .Show(toast =>
-                {
-                    toast.Group = "conversionMsgs";
-                    toast.Tag = "0";
-                });
+                    .AddArgument("filepath", filepath))
+                .AddButton(CreateOpenFolderButton(
+                    "openFolder".GetLocalized("Resources"),
+                    Path.GetDirectoryName(filepath) ?? string.Empty,
+                    new[] { Path.GetFileName(filepath) }))
+                .AddArgument("filenames", Path.GetFileName(filepath));
+
+            Show(builder);
         }
 
         public void SendConversionsDoneNotification(uint amount)
         {
-            new ToastContentBuilder()
+            var builder = CreateBuilder("conversionMsgs")
                 .AddText("conversionDone".GetLocalized("Resources"))
-                .AddText("filesConverted".GetLocalized("Resources").Replace("{0}", amount.ToString()))
-                .Show(toast =>
-                {
-                    toast.Group = "conversionMsgs";
-                    toast.Tag = "0";
-                });
+                .AddText("filesConverted".GetLocalized("Resources").Replace("{0}", amount.ToString()));
+
+            Show(builder);
         }
 
         public void SendDownloadDoneNotification(VideoData video, string path)
         {
-            new ToastContentBuilder()
+            var builder = CreateBuilder("downloadMsgs")
                 .AddText("downloadFinished".GetLocalized())
-                .AddText(video.Title)
-                .AddAttributionText(video.Uploader)
-                .AddInlineImage(new Uri(video.Thumbnail))
-                .AddButton(new ToastButton()
-                    .SetContent("playFile".GetLocalized())
+                .AddText(video.Title);
+
+            if (!string.IsNullOrWhiteSpace(video.Uploader))
+                builder.SetAttributionText(video.Uploader);
+            AddInlineImage(builder, video.Thumbnail);
+            builder
+                .AddButton(new AppNotificationButton("playFile".GetLocalized())
                     .AddArgument("action", "play")
-                    .AddArgument("filepath", path)
-                    .SetBackgroundActivation())
-                .AddButton(new ToastButton()
-                    .SetContent("openFolder".GetLocalized())
-                    .AddArgument("action", "open path")
-                    .AddArgument("folderpath", path))
-                .AddArgument("filenames", Path.GetFileName(path))
-                .SetBackgroundActivation()
-                .Show(toast =>
-                {
-                    toast.Group = "downloadMsgs";
-                    toast.Tag = "0";
-                });
+                    .AddArgument("filepath", path))
+                .AddButton(CreateOpenFolderButton(
+                    "openFolder".GetLocalized(),
+                    Path.GetDirectoryName(path) ?? string.Empty,
+                    new[] { Path.GetFileName(path) }))
+                .AddArgument("filenames", Path.GetFileName(path));
+
+            Show(builder);
         }
 
         public void SendDownloadsDoneNotification(string folderpath, uint amount, IEnumerable<string> filenames = null)
         {
-            var dialog = new ToastContentBuilder()
+            var builder = CreateBuilder("downloadMsgs")
                 .AddText("downloadFinished".GetLocalized())
                 .AddText($"{amount} {"videosDownloaded".GetLocalized()}");
 
-            if (filenames?.Any() == true)
+            var fileNames = filenames?.Where(name => !string.IsNullOrWhiteSpace(name)).ToArray() ?? Array.Empty<string>();
+            if (fileNames.Length > 0)
             {
-                StringBuilder files = new();
-                foreach (var file in filenames)
-                    files.AppendLine(file);
-
-                dialog.AddButton(new ToastButton()
-                    .SetContent("openFolder".GetLocalized())
-                    .AddArgument("action", "open path")
-                    .AddArgument("folderpath", folderpath)
-                    .AddArgument("filenames", files.ToString())
-                    .SetBackgroundActivation());
+                var targetFolder = Directory.Exists(folderpath)
+                    ? folderpath
+                    : Path.GetDirectoryName(folderpath);
+                if (!string.IsNullOrEmpty(targetFolder))
+                    builder.AddButton(CreateOpenFolderButton("openFolder".GetLocalized(), targetFolder, fileNames));
             }
 
+            Show(builder);
+        }
 
-            dialog.Show(toast =>
+        private static AppNotificationBuilder CreateBuilder(string group)
+            => new AppNotificationBuilder().SetGroup(group).SetTag("0");
+
+        private static AppNotificationButton CreateOpenFolderButton(string label, string folderPath, IEnumerable<string> filenames)
+            => new AppNotificationButton(label)
+                .AddArgument("action", "open path")
+                .AddArgument("folderpath", folderPath)
+                .AddArgument("filenames", string.Join('\n', filenames));
+
+        private static void AddInlineImage(AppNotificationBuilder builder, string imagePath)
+        {
+            if (Uri.TryCreate(imagePath, UriKind.Absolute, out var imageUri) &&
+                imageUri.Scheme is "http" or "https" or "ms-appx" or "ms-appdata")
             {
-                toast.Group = "downloadMsgs";
-                toast.Tag = "0";
-            });
+                var xmlSafeUri = new Uri(imageUri.OriginalString.Replace("&", "&amp;"));
+                builder.SetInlineImage(xmlSafeUri);
+            }
+        }
+
+        private static void Show(AppNotificationBuilder builder)
+        {
+            try
+            {
+                AppNotificationManager.Default.Show(builder.BuildNotification());
+            }
+            catch (Exception ex)
+            {
+                Trace.TraceError($"Failed to show app notification: {ex}");
+            }
         }
     }
 }

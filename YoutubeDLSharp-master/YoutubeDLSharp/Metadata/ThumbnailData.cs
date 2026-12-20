@@ -1,22 +1,22 @@
-﻿using Newtonsoft.Json;
+using System.Text.Json.Serialization;
 
 namespace YoutubeDLSharp.Metadata
 {
     public class ThumbnailData
     {
-        [JsonProperty("id")]
+        [JsonPropertyName("id")]
         public string ID { get; set; }
-        [JsonProperty("url")]
+        [JsonPropertyName("url")]
         public string Url { get; set; }
-        [JsonProperty("preference")]
+        [JsonPropertyName("preference")]
         public int? Preference { get; set; }
-        [JsonProperty("width")]
+        [JsonPropertyName("width")]
         public int? Width { get; set; }
-        [JsonProperty("height")]
+        [JsonPropertyName("height")]
         public int? Height { get; set; }
-        [JsonProperty("resolution")]
+        [JsonPropertyName("resolution")]
         public string Resolution { get; set; }
-        [JsonProperty("filesize")]
+        [JsonPropertyName("filesize")]
         public int? Filesize { get; set; }
     }
 }

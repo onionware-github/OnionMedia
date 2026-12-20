@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 
 namespace OnionMedia.ValueConverters
 {
-    internal class SampleRateComboBoxConverter : IValueConverter
+    internal partial class SampleRateComboBoxConverter : IValueConverter
     {
         public object Convert(object value, Type targetType, object parameter, string language)
         {

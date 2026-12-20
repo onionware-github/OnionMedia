@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
-using Newtonsoft.Json;
-using Newtonsoft.Json.Converters;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace YoutubeDLSharp.Metadata
 {
@@ -10,109 +10,122 @@ namespace YoutubeDLSharp.Metadata
     /// </summary>
     public class VideoData
     {
-        [JsonProperty("_type")]
+        [JsonPropertyName("_type")]
         public MetadataType ResultType { get; set; }
-        [JsonProperty("id")]
+        [JsonPropertyName("id")]
         public string ID { get; set; }
-        [JsonProperty("title")]
+        [JsonPropertyName("title")]
         public string Title { get; set; }
-        [JsonProperty("formats")]
+        [JsonPropertyName("formats")]
         public FormatData[] Formats { get; set; }
-        [JsonProperty("url")]
+        [JsonPropertyName("url")]
         public string Url { get; set; }
-        [JsonProperty("ext")]
+        [JsonPropertyName("ext")]
         public string Extension { get; set; }
-        [JsonProperty("format")]
+        [JsonPropertyName("format")]
         public string Format { get; set; }
-        [JsonProperty("player_url")]
+        [JsonPropertyName("player_url")]
         public string PlayerUrl { get; set; }
-        [JsonProperty("extractor")]
+        [JsonPropertyName("extractor")]
         public string Extractor { get; set; }
-        [JsonProperty("extractor_key")]
+        [JsonPropertyName("extractor_key")]
         public string ExtractorKey { get; set; }
 
         // If data refers to a playlist:
-        [JsonProperty("entries")]
+        [JsonPropertyName("entries")]
         public VideoData[] Entries { get; set; }
         // Additional optional fields:
-        [JsonProperty("alt_title")]
+        [JsonPropertyName("alt_title")]
         public string AltTitle { get; set; }
-        [JsonProperty("display_id")]
+        [JsonPropertyName("display_id")]
         public string DisplayID { get; set; }
-        [JsonProperty("thumbnails")]
+        [JsonPropertyName("thumbnails")]
         public ThumbnailData[] Thumbnails { get; set; }
-        [JsonProperty("thumbnail")]
+        [JsonPropertyName("thumbnail")]
         public string Thumbnail { get; set; }
-        [JsonProperty("description")]
+        [JsonPropertyName("description")]
         public string Description { get; set; }
-        [JsonProperty("uploader")]
+        [JsonPropertyName("uploader")]
         public string Uploader { get; set; }
-        [JsonProperty("license")]
+        [JsonPropertyName("license")]
         public string License { get; set; }
-        [JsonProperty("creator")]
+        [JsonPropertyName("creator")]
         public string Creator { get; set; }
-        [JsonProperty("release_date")]
+        [JsonPropertyName("release_date")]
         [JsonConverter(typeof(CustomDateTimeConverter))]
         public DateTime? ReleaseDate { get; set; }
-        [JsonProperty("timestamp")]
+        [JsonPropertyName("timestamp")]
         public long? Timestamp { get; set; }
-        [JsonProperty("upload_date")]
+        [JsonPropertyName("upload_date")]
         [JsonConverter(typeof(CustomDateTimeConverter))]
         public DateTime? UploadDate { get; set; }
-        [JsonProperty("uploader_id")]
+        [JsonPropertyName("uploader_id")]
         public string UploaderID { get; set; }
-        [JsonProperty("uploader_url")]
+        [JsonPropertyName("uploader_url")]
         public string UploaderUrl { get; set; }
-        [JsonProperty("channel")]
+        [JsonPropertyName("channel")]
         public string Channel { get; set; }
-        [JsonProperty("channel_id")]
+        [JsonPropertyName("channel_id")]
         public string ChannelID { get; set; }
-        [JsonProperty("channel_url")]
+        [JsonPropertyName("channel_url")]
         public string ChannelUrl { get; set; }
-        [JsonProperty("location")]
+        [JsonPropertyName("location")]
         public string Location { get; set; }
-        [JsonProperty("subtitles")]
+        [JsonPropertyName("subtitles")]
         public Dictionary<string, SubtitleData[]> Subtitles { get; set; }
-        [JsonProperty("duration")]
+        [JsonPropertyName("duration")]
         public float? Duration { get; set; }
-        [JsonProperty("view_count")]
+        [JsonPropertyName("view_count")]
         public long? ViewCount { get; set; }
-        [JsonProperty("like_count")]
+        [JsonPropertyName("like_count")]
         public long? LikeCount { get; set; }
-        [JsonProperty("dislike_count")]
+        [JsonPropertyName("dislike_count")]
         public long? DislikeCount { get; set; }
-        [JsonProperty("repost_count")]
+        [JsonPropertyName("repost_count")]
         public long? RepostCount { get; set; }
-        [JsonProperty("average_rating")]
+        [JsonPropertyName("average_rating")]
         public double? AverageRating { get; set; }
-        [JsonProperty("comment_count")]
+        [JsonPropertyName("comment_count")]
         public long? CommentCount { get; set; }
-        [JsonProperty("age_limit")]
+        [JsonPropertyName("age_limit")]
         public int? AgeLimit { get; set; }
-        [JsonProperty("webpage_url")]
+        [JsonPropertyName("webpage_url")]
         public string WebpageUrl { get; set; }
-        [JsonProperty("categories")]
+        [JsonPropertyName("categories")]
         public string[] Categories { get; set; }
-        [JsonProperty("tags")]
+        [JsonPropertyName("tags")]
         public string[] Tags { get; set; }
-        [JsonProperty("is_live")]
+        [JsonPropertyName("is_live")]
         public bool? IsLive { get; set; }
-        [JsonProperty("start_time")]
+        [JsonPropertyName("start_time")]
         public float? StartTime { get; set; }
-        [JsonProperty("end_time")]
+        [JsonPropertyName("end_time")]
         public float? EndTime { get; set; }
 
         public override string ToString()
         {
-            return JsonConvert.SerializeObject(this, Formatting.Indented);
+            return JsonSerializer.Serialize(this, YoutubeDLSharpJsonContext.Default.VideoData);
         }
     }
 
-    class CustomDateTimeConverter : IsoDateTimeConverter
+    class CustomDateTimeConverter : JsonConverter<DateTime?>
     {
-        public CustomDateTimeConverter()
+        private const string Format = "yyyyMMdd";
+
+        public override DateTime? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
         {
-            DateTimeFormat = "yyyyMMdd";
+            if (reader.TokenType != JsonTokenType.String)
+                return null;
+
+            return DateTime.TryParseExact(
+                reader.GetString(),
+                Format,
+                System.Globalization.CultureInfo.InvariantCulture,
+                System.Globalization.DateTimeStyles.None,
+                out var date) ? date : null;
         }
+
+        public override void Write(Utf8JsonWriter writer, DateTime? value, JsonSerializerOptions options) =>
+            writer.WriteStringValue(value?.ToString(Format, System.Globalization.CultureInfo.InvariantCulture));
     }
 }

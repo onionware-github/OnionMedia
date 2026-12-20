@@ -13,6 +13,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text.Json;
+using OnionMedia.Core;
 using OnionMedia.Core.Services;
 using Windows.Storage;
 
@@ -44,7 +45,7 @@ namespace OnionMedia.Services
                 {
                     unpackagedSettings[key] = value;
                     Directory.CreateDirectory(PathProvider.UnpackagedDataPath);
-                    File.WriteAllText(SettingsFilePath, JsonSerializer.Serialize(unpackagedSettings));
+                    File.WriteAllText(SettingsFilePath, JsonSerializer.Serialize(unpackagedSettings, OnionMediaJsonContext.Default.DictionaryStringObject));
                 }
 
                 return;
@@ -60,7 +61,7 @@ namespace OnionMedia.Services
             if (!File.Exists(SettingsFilePath))
                 return new Dictionary<string, object>();
 
-            var storedSettings = JsonSerializer.Deserialize<Dictionary<string, JsonElement>>(File.ReadAllText(SettingsFilePath));
+            var storedSettings = JsonSerializer.Deserialize(File.ReadAllText(SettingsFilePath), OnionMediaJsonContext.Default.DictionaryStringJsonElement);
             var settings = new Dictionary<string, object>();
             if (storedSettings == null)
                 return settings;

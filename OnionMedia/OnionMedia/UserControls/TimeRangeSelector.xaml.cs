@@ -13,11 +13,11 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using OnionMedia.Core.Models;
 using System;
+using System.ComponentModel;
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using System.Linq;
 using System.Text.RegularExpressions;
-using CommunityToolkit.Mvvm.ComponentModel;
 using OnionMedia.Core.Extensions;
 
 // To learn more about WinUI, the WinUI project structure,
@@ -25,9 +25,21 @@ using OnionMedia.Core.Extensions;
 
 namespace OnionMedia.UserControls
 {
-    [INotifyPropertyChanged]
-    public sealed partial class TimeRangeSelector : UserControl
+    public sealed partial class TimeRangeSelector : UserControl, INotifyPropertyChanged
     {
+        public event PropertyChangedEventHandler PropertyChanged;
+
+        private void OnPropertyChanged([CallerMemberName] string propertyName = null)
+            => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+
+        private bool SetProperty<T>(ref T field, T value, [CallerMemberName] string propertyName = null)
+        {
+            if (Equals(field, value)) return false;
+            field = value;
+            OnPropertyChanged(propertyName);
+            return true;
+        }
+
         public TimeRangeSelector()
         {
             this.InitializeComponent();

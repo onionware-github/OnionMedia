@@ -14,7 +14,7 @@ using System;
 
 namespace OnionMedia.ValueConverters
 {
-    sealed class BitToKilobitConverter : IValueConverter
+    sealed partial class BitToKilobitConverter : IValueConverter
     {
         public object Convert(object value, Type targetType, object parameter, string language)
         {

@@ -15,7 +15,7 @@ using System;
 
 namespace OnionMedia.ValueConverters
 {
-    sealed class EnumDisplayNameConverter : IValueConverter
+    sealed partial class EnumDisplayNameConverter : IValueConverter
     {
         public object Convert(object value, Type targetType, object parameter, string language)
         {

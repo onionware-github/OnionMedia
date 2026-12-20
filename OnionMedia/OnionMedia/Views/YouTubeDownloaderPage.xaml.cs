@@ -13,20 +13,23 @@ using AngleSharp.Dom;
 using CommunityToolkit.Mvvm.DependencyInjection;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
 using OnionMedia.Core.ViewModels;
 using System.Threading.Tasks;
 using System.Diagnostics;
 using Microsoft.UI.Xaml.Navigation;
 using OnionMedia.Core;
 using OnionMedia.Core.Models;
+using OnionMedia.Helpers;
 using YoutubeExplode.Playlists;
 using Visibility = Microsoft.UI.Xaml.Visibility;
 
 namespace OnionMedia.Views
 {
-    public sealed partial class YouTubeDownloaderPage : Page
+    public sealed partial class YouTubeDownloaderPage : Page, IPageWithViewModel
     {
         public YouTubeDownloaderViewModel ViewModel { get; }
+        object IPageWithViewModel.ViewModel => ViewModel;
 
         public YouTubeDownloaderPage()
         {
@@ -78,10 +81,25 @@ namespace OnionMedia.Views
             rotateInSearchIconTrigger.Value = false;
             videolink.Focus(FocusState.Programmatic);
         }
-        
+
         private void RemoveAll_Clicked(object sender, RoutedEventArgs e)
         {
             removeBtnFlyout.Hide();
+        }
+
+        private void AddVideoAccelerator_Invoked(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
+        {
+            ViewModel.AddVideoCommand.Execute(videolink.Text);
+            args.Handled = true;
+        }
+
+        private void VideoLink_TextChanged(object sender, TextChangedEventArgs e)
+            => ViewModel.ClearResultsCommand.Execute(null);
+
+        private void SearchResults_ItemClick(object sender, ItemClickEventArgs e)
+        {
+            if (e.ClickedItem is SearchItemModel item)
+                ViewModel.AddSearchedVideo.Execute(item);
         }
 
         private void OpenDonationPage(object sender, RoutedEventArgs e)

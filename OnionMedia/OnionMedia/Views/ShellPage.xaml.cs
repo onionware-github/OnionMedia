@@ -9,7 +9,6 @@
  * You should have received a copy of the GNU Affero General Public License along with OnionMedia. If not, see <https://www.gnu.org/licenses/>.
  */
 
-using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.DependencyInjection;
 
 using Microsoft.UI.Xaml.Controls;
@@ -34,23 +33,48 @@ using CommunityToolkit.Mvvm.Input;
 using Windows.Foundation;
 using System.Linq;
 using System.Diagnostics;
+using System.ComponentModel;
 
 namespace OnionMedia.Views
 {
 	// TODO WTS: Change the icons and titles for all NavigationViewItems in ShellPage.xaml.
-	[INotifyPropertyChanged]
-	public sealed partial class ShellPage : Page
+	[Microsoft.UI.Xaml.Data.Bindable]
+	public sealed partial class ShellPage : Page, INotifyPropertyChanged
 	{
 		private readonly KeyboardAccelerator _altLeftKeyboardAccelerator = BuildKeyboardAccelerator(VirtualKey.Left, VirtualKeyModifiers.Menu);
 		private readonly KeyboardAccelerator _backKeyboardAccelerator = BuildKeyboardAccelerator(VirtualKey.GoBack);
 		private readonly bool navigateToDownloadPage = AppSettings.Instance.DownloaderPageIsOpen;
 
-		[ObservableProperty]
 		private double pageWidth;
-		[ObservableProperty]
 		private double pageHeight;
-		[ObservableProperty]
 		private bool updateAvailable;
+
+		public event PropertyChangedEventHandler PropertyChanged;
+
+		public double PageWidth
+		{
+			get => pageWidth;
+			private set => SetProperty(ref pageWidth, value, nameof(PageWidth));
+		}
+
+		public double PageHeight
+		{
+			get => pageHeight;
+			private set => SetProperty(ref pageHeight, value, nameof(PageHeight));
+		}
+
+		public bool UpdateAvailable
+		{
+			get => updateAvailable;
+			private set => SetProperty(ref updateAvailable, value, nameof(UpdateAvailable));
+		}
+
+		private void SetProperty<T>(ref T field, T value, string propertyName)
+		{
+			if (Equals(field, value)) return;
+			field = value;
+			PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+		}
 
 		public ShellViewModel ViewModel { get; }
 		private MediaViewModel MediaViewModel { get; }

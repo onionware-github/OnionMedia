@@ -14,14 +14,16 @@ using CommunityToolkit.Mvvm.DependencyInjection;
 using Microsoft.UI.Xaml.Controls;
 
 using OnionMedia.Core.ViewModels;
+using OnionMedia.Helpers;
 using System;
 using Windows.Globalization.NumberFormatting;
 
 namespace OnionMedia.Views
 {
-    public sealed partial class SettingsPage : Page
+    public sealed partial class SettingsPage : Page, IPageWithViewModel
     {
         public SettingsViewModel ViewModel { get; }
+        object IPageWithViewModel.ViewModel => ViewModel;
         private DecimalFormatter RoundingFormatter { get; }
 
         public SettingsPage()

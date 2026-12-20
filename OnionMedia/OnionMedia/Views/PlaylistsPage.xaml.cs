@@ -13,13 +13,15 @@ using CommunityToolkit.Mvvm.DependencyInjection;
 
 using Microsoft.UI.Xaml.Controls;
 using OnionMedia.Core.ViewModels;
+using OnionMedia.Helpers;
 
 namespace OnionMedia.Views
 {
     //Not implemented site
-    public sealed partial class PlaylistsPage : Page
+    public sealed partial class PlaylistsPage : Page, IPageWithViewModel
     {
         public PlaylistsViewModel ViewModel { get; }
+        object IPageWithViewModel.ViewModel => ViewModel;
 
         public PlaylistsPage()
         {

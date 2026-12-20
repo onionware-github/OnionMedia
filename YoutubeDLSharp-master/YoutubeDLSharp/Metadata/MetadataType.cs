@@ -1,22 +1,23 @@
 ﻿
-using System.Runtime.Serialization;
+using System.Text.Json.Serialization;
 
 namespace YoutubeDLSharp.Metadata
 {
     /// <summary>
     /// Possible types of media fetched by youtube-dl.
     /// </summary>
+    [JsonConverter(typeof(JsonStringEnumConverter<MetadataType>))]
     public enum MetadataType
     {
-        [EnumMember(Value = "video")]
+        [JsonStringEnumMemberName("video")]
         Video,
-        [EnumMember(Value = "playlist")]
+        [JsonStringEnumMemberName("playlist")]
         Playlist,
-        [EnumMember(Value = "multi_video")]
+        [JsonStringEnumMemberName("multi_video")]
         MultiVideo,
-        [EnumMember(Value = "url")]
+        [JsonStringEnumMemberName("url")]
         Url,
-        [EnumMember(Value = "url_transparent")]
+        [JsonStringEnumMemberName("url_transparent")]
         UrlTransparent
     }
 }

@@ -5,7 +5,7 @@ using Microsoft.UI.Xaml.Data;
 
 namespace OnionMedia.Helpers
 {
-    public class EnumToBooleanConverter : IValueConverter
+    public partial class EnumToBooleanConverter : IValueConverter
     {
         public EnumToBooleanConverter()
         {

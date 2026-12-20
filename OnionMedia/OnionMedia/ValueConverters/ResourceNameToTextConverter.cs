@@ -15,7 +15,7 @@ using System;
 
 namespace OnionMedia.ValueConverters
 {
-    sealed class ResourceNameToTextConverter : IValueConverter
+    sealed partial class ResourceNameToTextConverter : IValueConverter
     {
         public object Convert(object value, Type targetType, object parameter, string language)
         {

@@ -93,6 +93,6 @@ namespace OnionMedia.Views.Dialogs
         readonly string title;
         readonly string primaryButtonText;
         readonly IEnumerable<string> forbiddenNames;
-        const string RESOURCEPATH = "Dialogs/ConversionPresetDialog";
+        const string RESOURCEPATH = "ConversionPresetDialog";
     }
 }

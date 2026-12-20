@@ -116,14 +116,14 @@ namespace OnionMedia.Core.ViewModels
             try
             {
                 //Try to read the .json file that contains the presets.
-                ConversionPresets.AddRange(JsonSerializer.Deserialize<IEnumerable<ConversionPreset>>(File.ReadAllText(conversionPresetsPath)));
+                ConversionPresets.AddRange(JsonSerializer.Deserialize(File.ReadAllText(conversionPresetsPath), OnionMediaJsonContext.Default.IEnumerableConversionPreset));
             }
             catch (Exception)
             {
                 try
                 {
                     //If the file is missing or corrupted, try to read the supplied file.
-                    ConversionPresets.AddRange(JsonSerializer.Deserialize<IEnumerable<ConversionPreset>>(File.ReadAllText(Path.Combine(pathProvider.InstallPath, "Data", "ConversionPresets.json"))));
+                    ConversionPresets.AddRange(JsonSerializer.Deserialize(File.ReadAllText(Path.Combine(pathProvider.InstallPath, "Data", "ConversionPresets.json")), OnionMediaJsonContext.Default.IEnumerableConversionPreset));
                 }
                 catch (Exception) { } //Dont crash when the supplied .json file is missing or corrupted too.
                 finally
@@ -132,7 +132,7 @@ namespace OnionMedia.Core.ViewModels
                     if (!Directory.Exists(Path.GetDirectoryName(conversionPresetsPath)))
                         Directory.CreateDirectory(Path.GetDirectoryName(conversionPresetsPath));
                     using var sr = File.CreateText(conversionPresetsPath);
-                    sr.Write(JsonSerializer.Serialize<IEnumerable<ConversionPreset>>(ConversionPresets));
+                    sr.Write(JsonSerializer.Serialize<IEnumerable<ConversionPreset>>(ConversionPresets, OnionMediaJsonContext.Default.IEnumerableConversionPreset));
                 }
             }
         }
@@ -148,7 +148,7 @@ namespace OnionMedia.Core.ViewModels
 
             List<ConversionPreset> presets = new(((IEnumerable<ConversionPreset>)sender).Where(p => p != null));
             if (presets.Any())
-                await File.WriteAllTextAsync(conversionPresetsPath, JsonSerializer.Serialize<IEnumerable<ConversionPreset>>(presets.GetRange(1, presets.Count - 1)));
+                await File.WriteAllTextAsync(conversionPresetsPath, JsonSerializer.Serialize<IEnumerable<ConversionPreset>>(presets.GetRange(1, presets.Count - 1), OnionMediaJsonContext.Default.IEnumerableConversionPreset));
             else
                 await File.WriteAllTextAsync(conversionPresetsPath, "[]");
 

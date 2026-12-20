@@ -14,7 +14,7 @@ using System;
 
 namespace OnionMedia.ValueConverters
 {
-    sealed class FileSizeConverter : IValueConverter
+    sealed partial class FileSizeConverter : IValueConverter
     {
         static readonly string[] sizeunits = { "B", "KB", "MB", "GB" };
         public object Convert(object value, Type targetType, object parameter, string language)

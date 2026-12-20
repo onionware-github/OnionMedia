@@ -1,0 +1,29 @@
+<Directives xmlns="http://schemas.microsoft.com/netfx/2013/01/metadata">
+  <Application>
+    <Assembly Name="OnionMedia">
+      <Type Name="OnionMedia.Views.ShellPage" Dynamic="Required All" />
+      <Type Name="OnionMedia.ViewModels.ShellViewModel" Dynamic="Required All" />
+    </Assembly>
+    <Assembly Name="OnionMedia.Core">
+      <Type Name="OnionMedia.Core.Enums.VideoAddMode" Dynamic="Required All" />
+      <Type Name="OnionMedia.Core.Models.HardwareEncoder" Dynamic="Required All" />
+    </Assembly>
+    <!-- FFMpegCore deserializes ffprobe output with reflection-based System.Text.Json. -->
+    <Assembly Name="FFMpegCore" Dynamic="Required All" />
+    <!-- OptionSet reflects over Option<T> fields to build yt-dlp arguments. -->
+    <Assembly Name="YoutubeDLSharp" Dynamic="Required All" />
+    <Assembly Name="TagLibSharp" Dynamic="Required All" />
+    <Assembly Name="System.Private.CoreLib">
+      <Type Name="System.Collections.Generic.List`1[[FFMpegCore.FFProbeStream, FFMpegCore]]" Dynamic="Required All" />
+      <Type Name="System.Nullable`1[[System.Int32]]" Dynamic="Required All" />
+      <Type Name="System.Collections.Generic.Dictionary`2[[System.String],[System.String]]" Dynamic="Required All" />
+      <Type Name="System.Collections.Generic.Dictionary`2[[System.String],[System.Int32]]" Dynamic="Required All" />
+      <Type Name="System.Collections.Generic.IReadOnlyDictionary`2[[System.String],[System.Int32]]" Dynamic="Required All" />
+    </Assembly>
+    <Assembly Name="System.Text.Json">
+      <Type Name="System.Text.Json.Serialization.Converters.DictionaryOfTKeyTValueConverter`3[[System.Collections.Generic.Dictionary`2[[System.String],[System.Int32]]],[System.String],[System.Int32]]" Dynamic="Required All" />
+      <Type Name="System.Text.Json.Serialization.Converters.DictionaryOfTKeyTValueConverter`3[[System.Collections.Generic.Dictionary`2[[System.String],[System.String]]],[System.String],[System.String]]" Dynamic="Required All" />
+      <Type Name="System.Text.Json.Serialization.Converters.IReadOnlyDictionaryOfTKeyTValueConverter`3[[System.Collections.Generic.IReadOnlyDictionary`2[[System.String],[System.Int32]]],[System.String],[System.Int32]]" Dynamic="Required All" />
+    </Assembly>
+  </Application>
+</Directives>

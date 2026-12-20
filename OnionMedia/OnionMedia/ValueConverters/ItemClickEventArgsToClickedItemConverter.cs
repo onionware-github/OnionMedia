@@ -15,7 +15,7 @@ using System;
 
 namespace OnionMedia.ValueConverters
 {
-    sealed class ItemClickEventArgsToClickedItemConverter : IValueConverter
+    sealed partial class ItemClickEventArgsToClickedItemConverter : IValueConverter
     {
         public static object Convert(ItemClickEventArgs args) => args.ClickedItem;
 

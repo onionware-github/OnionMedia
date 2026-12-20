@@ -14,7 +14,7 @@ using System;
 
 namespace OnionMedia.ValueConverters
 {
-    sealed class InverseBoolConverter : IValueConverter
+    sealed partial class InverseBoolConverter : IValueConverter
     {
         public object Convert(object value, Type targetType, object parameter, string language)
         {

@@ -15,14 +15,17 @@ using CommunityToolkit.Mvvm.DependencyInjection;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
+using OnionMedia.Core.Models;
 using OnionMedia.Core.ViewModels;
+using OnionMedia.Helpers;
 using Windows.ApplicationModel.DataTransfer;
 
 namespace OnionMedia.Views
 {
-    public sealed partial class MediaPage : Page
+    public sealed partial class MediaPage : Page, IPageWithViewModel
     {
         public MediaViewModel ViewModel { get; }
+        object IPageWithViewModel.ViewModel => ViewModel;
 
         public MediaPage()
         {
@@ -41,8 +44,19 @@ namespace OnionMedia.Views
             btnProgressRing.IsActive = true;
         }
 
-        private void Resolutionpreset_ItemClick(object sender, ItemClickEventArgs e) => resolutionFlyout.Hide();
-        private void Frameratepreset_ItemClick(object sender, ItemClickEventArgs e) => framerateFlyout.Hide();
+        private void Resolutionpreset_ItemClick(object sender, ItemClickEventArgs e)
+        {
+            if (e.ClickedItem is Resolution resolution)
+                ViewModel.SetResolutionCommand.Execute(resolution);
+            resolutionFlyout.Hide();
+        }
+
+        private void Frameratepreset_ItemClick(object sender, ItemClickEventArgs e)
+        {
+            if (e.ClickedItem is double framerate)
+                ViewModel.SetFramerateCommand.Execute(framerate);
+            framerateFlyout.Hide();
+        }
         private void SmallRemoveAll_Clicked(object sender, RoutedEventArgs e) => smallRemoveBtnFlyout.Hide();
         private void WideRemoveAll_Clicked(object sender, RoutedEventArgs e) => wideRemoveBtnFlyout.Hide();
 

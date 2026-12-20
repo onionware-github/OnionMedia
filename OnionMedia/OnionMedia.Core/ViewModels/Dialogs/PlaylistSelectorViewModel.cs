@@ -10,12 +10,13 @@
  */
 
 using CommunityToolkit.Mvvm.ComponentModel;
-using Newtonsoft.Json;
 using OnionMedia.Core.Extensions;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 using System.Threading.Tasks;
 using YoutubeExplode.Common;
 using YoutubeExplode.Videos;
@@ -77,10 +78,29 @@ namespace OnionMedia.Core.ViewModels.Dialogs
         }
     }
 
-    [INotifyPropertyChanged]
-    public partial class SelectableVideo : IVideo
+    public partial class SelectableVideo : ObservableObject, IVideo
     {
         public SelectableVideo() { }
+
+        // Parses one line of 'yt-dlp --flat-playlist --dump-json'.
+        public static SelectableVideo FromYtDlpJson(string json)
+        {
+            var entry = JsonSerializer.Deserialize(json, OnionMediaJsonContext.Default.FlatPlaylistEntry);
+            if (entry == null)
+                return null;
+
+            return new SelectableVideo
+            {
+                Url = entry.Url,
+                Title = entry.Title,
+                Uploader = entry.Uploader,
+                DurationAsFloatingNumber = entry.Duration,
+                Thumbnails = entry.Thumbnails?
+                    .Where(t => t?.Url != null)
+                    .Select(t => new Thumbnail(t.Url, new Resolution(t.Width ?? 0, t.Height ?? 0)))
+                    .ToList()
+            };
+        }
 
         public SelectableVideo(IVideo video)
         {
@@ -98,32 +118,41 @@ namespace OnionMedia.Core.ViewModels.Dialogs
                 Uploader = Author.Title;
         }
 
-        [JsonProperty("id")]
         public VideoId Id { get; }
 
-        [JsonProperty("url")]
         public string Url { get; set; }
 
-        [JsonProperty("title")]
         public string Title { get; set; }
 
-        [JsonProperty("uploader")]
         public string Uploader { get; set; }
 
         public Author Author { get; }
 
-        [JsonProperty("duration")]
         public double? DurationAsFloatingNumber { get; set; }
 
-        [JsonProperty("durationTimespan")]
         public TimeSpan? Duration { get; }
 
         public Thumbnail Thumbnail => Thumbnails?.GetWithHighestResolution();
 
-        [JsonProperty("thumbnails")]
         public IReadOnlyList<Thumbnail> Thumbnails { get; set; }
 
         [ObservableProperty]
         private bool isSelected = true;
+    }
+
+    public sealed class FlatPlaylistEntry
+    {
+        [JsonPropertyName("url")] public string Url { get; set; }
+        [JsonPropertyName("title")] public string Title { get; set; }
+        [JsonPropertyName("uploader")] public string Uploader { get; set; }
+        [JsonPropertyName("duration")] public double? Duration { get; set; }
+        [JsonPropertyName("thumbnails")] public List<FlatThumbnail> Thumbnails { get; set; }
+    }
+
+    public sealed class FlatThumbnail
+    {
+        [JsonPropertyName("url")] public string Url { get; set; }
+        [JsonPropertyName("width")] public int? Width { get; set; }
+        [JsonPropertyName("height")] public int? Height { get; set; }
     }
 }
