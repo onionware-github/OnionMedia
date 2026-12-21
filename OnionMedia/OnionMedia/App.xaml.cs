@@ -29,6 +29,7 @@ using System.Linq;
 using System.Security.Cryptography;
 using System.Text.Json;
 using System.Threading.Tasks;
+using Velopack;
 using WinRT;
 using Windows.Globalization;
 using Windows.System;
@@ -76,6 +77,13 @@ namespace OnionMedia
 
         protected override async void OnLaunched(LaunchActivatedEventArgs args)
         {
+            if (!PathProvider.HasPackageIdentity)
+            {
+                VelopackApp.Build()
+                    .SetAutoApplyOnStartup(false)
+                    .Run();
+            }
+            
             base.OnLaunched(args);
             _dispatcherQueue = Microsoft.UI.Dispatching.DispatcherQueue.GetForCurrentThread()
                 ?? throw new InvalidOperationException("The app UI dispatcher is unavailable.");

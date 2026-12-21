@@ -142,12 +142,12 @@
                     <StackPanel Spacing="4">
                         <NavigationViewItem Tapped="UpdateBtn_OnClick" Visibility="{x:Bind UpdateAvailable, Mode=OneWay}">
                             <NavigationViewItem.Icon>
-                                <SymbolIcon x:Name="updateIcon" Symbol="Sync"/>
+                                <SymbolIcon x:Name="updateIcon" Margin="2" Symbol="Sync"/>
                             </NavigationViewItem.Icon>
                         </NavigationViewItem>
                         <NavigationViewItem Tapped="ShutdownBtn_OnClick" Visibility="{x:Bind ViewModel.ShowHeaderPowerButton, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}, ConverterParameter=True}">
                             <NavigationViewItem.Icon>
-                                <FontIcon x:Name="shutdownIcon" FontFamily="{StaticResource SymbolThemeFontFamily}" FontSize="14" Glyph="&#xE7E8;"/>
+                                <FontIcon x:Name="shutdownIcon" FontFamily="{StaticResource SymbolThemeFontFamily}" Margin="2" Glyph="&#xE7E8;"/>
                             </NavigationViewItem.Icon>
                         </NavigationViewItem>
                     </StackPanel>

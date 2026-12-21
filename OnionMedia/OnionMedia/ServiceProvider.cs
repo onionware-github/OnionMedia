@@ -39,8 +39,12 @@ namespace OnionMedia;
 [Singleton(typeof(IVersionService), typeof(VersionService))]
 [Singleton(typeof(IWindowClosingService), typeof(WindowClosingService))]
 [Singleton(typeof(IPCPower), typeof(WindowsPowerService))]
-[Singleton(typeof(ISoftwareUpdateService), typeof(SoftwareUpdateService))]
 [Singleton(typeof(IFFmpegStartup), typeof(FFmpegStartup))]
+#if UNPACKAGED
+[Singleton(typeof(ISoftwareUpdateService), typeof(VeloSoftwareUpdateService))]
+#else
+[Singleton(typeof(ISoftwareUpdateService), typeof(SoftwareUpdateService))]
+#endif
 //Views and ViewModels
 [Transient(typeof(ShellViewModel))]
 [Transient(typeof(ShellPage))]
@@ -52,4 +56,4 @@ namespace OnionMedia;
 [Transient(typeof(SettingsPage))]
 [Transient(typeof(PlaylistsViewModel))]
 [Transient(typeof(PlaylistsPage))]
-sealed partial class ServiceProvider { }
+sealed partial class ServiceProvider;

@@ -466,7 +466,7 @@
             </Grid>
 
             <!-- Bottom area with ProgressBar -->
-            <ctc:DockPanel Grid.Row="2" Padding="10">
+            <ctc:DockPanel Grid.Row="2" Margin="10">
                 <StackPanel x:Name="btnsForWideView" Orientation="Horizontal">
                     <Button Command="{x:Bind ViewModel.AddFileCommand}"
                             IsEnabled="{x:Bind ViewModel.AddingFiles, Converter={StaticResource InverseBoolConverter}}"

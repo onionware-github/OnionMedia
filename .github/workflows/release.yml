@@ -9,6 +9,7 @@ on:
   workflow_dispatch:
 
 permissions:
+  actions: read
   contents: write
 
 concurrency:
@@ -24,7 +25,7 @@ env:
 
 jobs:
   build-windows:
-    name: Build and Package Windows
+    name: Build, Sign and Package Windows
     runs-on: windows-latest
     steps:
       - name: Checkout
@@ -118,13 +119,63 @@ jobs:
             throw "Velopack packaging failed."
           }
 
-          if (!(Test-Path "${{ env.RELEASE_DIR }}/*Setup.msi")) {
-            $msi = Get-ChildItem "${{ env.RELEASE_DIR }}" -Filter "*.msi"
+          $msiFiles = @(Get-ChildItem "${{ env.RELEASE_DIR }}" -Filter "*.msi" -File)
 
-            if ($msi.Count -eq 0) {
-              throw "No MSI installer was generated."
-            }
+          if ($msiFiles.Count -ne 1) {
+            throw "Expected exactly one MSI, found $($msiFiles.Count)."
           }
+
+          "msi_path=$($msiFiles[0].FullName)" >> $env:GITHUB_OUTPUT
+        id: find-msi
+
+      # SignPath requires the unsigned artifact to be uploaded to GitHub first.
+      # The uploaded artifact is a ZIP containing the MSI.
+      - name: Upload unsigned MSI for SignPath
+        id: upload-unsigned-msi
+        uses: actions/upload-artifact@v4
+        with:
+          name: OnionMedia-MSI-unsigned-${{ github.run_id }}
+          path: ${{ steps.find-msi.outputs.msi_path }}
+          if-no-files-found: error
+          retention-days: 1
+
+      - name: Sign MSI with SignPath
+        id: sign-msi
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ startsWith(github.ref, 'refs/tags/v') && 'release-signing' || 'test-signing' }}
+          artifact-configuration-slug: ${{ vars.SIGNPATH_ARTIFACT_CONFIGURATION_SLUG }}
+          github-artifact-id: ${{ steps.upload-unsigned-msi.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: signed-msi
+
+      - name: Replace unsigned MSI with signed MSI
+        shell: pwsh
+        run: |
+          $signedFiles = @(
+            Get-ChildItem "signed-msi" -Filter "*.msi" -File -Recurse
+          )
+
+          if ($signedFiles.Count -ne 1) {
+            throw "Expected exactly one signed MSI, found $($signedFiles.Count)."
+          }
+
+          $originalMsi = "${{ steps.find-msi.outputs.msi_path }}"
+          $signedMsi = $signedFiles[0].FullName
+
+          Copy-Item $signedMsi $originalMsi -Force
+
+          $signature = Get-AuthenticodeSignature $originalMsi
+
+          if ($signature.Status -ne "Valid") {
+            throw "MSI signature is not valid: $($signature.Status)"
+          }
+
+          Write-Host "Signed MSI successfully verified."
+          Write-Host "Signer: $($signature.SignerCertificate.Subject)"
 
       # Upload as draft first. This allows us to remove Setup.exe
       # before making the release publicly available.

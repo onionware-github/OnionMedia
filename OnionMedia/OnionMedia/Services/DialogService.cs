@@ -16,8 +16,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using Windows.Storage.Pickers;
-using WinRT.Interop;
+using Microsoft.Windows.Storage.Pickers;
 
 namespace OnionMedia.Services
 {
@@ -26,44 +25,39 @@ namespace OnionMedia.Services
 
 		public async Task<string> ShowFolderPickerDialogAsync(DirectoryLocation location = DirectoryLocation.Home)
 		{
-			FolderPicker picker = new();
+			FolderPicker picker = new(App.MainWindow.AppWindow.Id);
 			picker.SuggestedStartLocation = DirectoryLocationToPickerLocationId(location);
-			picker.FileTypeFilter.Add("*");
-			InitializeWithWindow.Initialize(picker, WindowNative.GetWindowHandle(App.MainWindow));
 			var result = await picker.PickSingleFolderAsync();
 			return result?.Path;
 		}
 
 		public async Task<string> ShowSingleFilePickerDialogAsync(DirectoryLocation location = DirectoryLocation.Home)
 		{
-			FileOpenPicker picker = new();
+			FileOpenPicker picker = new(App.MainWindow.AppWindow.Id);
 			picker.SuggestedStartLocation = DirectoryLocationToPickerLocationId(location);
 			picker.FileTypeFilter.Add("*");
-			InitializeWithWindow.Initialize(picker, WindowNative.GetWindowHandle(App.MainWindow));
 			var result = await picker.PickSingleFileAsync();
 			return result?.Path;
 		}
 
 		public async Task<string[]> ShowMultipleFilePickerDialogAsync(DirectoryLocation location = DirectoryLocation.Home)
 		{
-			FileOpenPicker picker = new();
+			FileOpenPicker picker = new(App.MainWindow.AppWindow.Id);
 			picker.SuggestedStartLocation = DirectoryLocationToPickerLocationId(location);
 			picker.FileTypeFilter.Add("*");
-			InitializeWithWindow.Initialize(picker, WindowNative.GetWindowHandle(App.MainWindow));
 			var result = await picker.PickMultipleFilesAsync();
 			return result?.Select(f => f?.Path).ToArray();
 		}
 
 		public async Task<string> ShowSaveFilePickerDialogAsync(string suggestedName, IDictionary<string, IEnumerable<string>> filetypeFilters, DirectoryLocation location = DirectoryLocation.Home)
 		{
-			FileSavePicker savePicker = new FileSavePicker();
+			FileSavePicker savePicker = new(App.MainWindow.AppWindow.Id);
 			savePicker.SuggestedFileName = suggestedName;
 			savePicker.SuggestedStartLocation = DirectoryLocationToPickerLocationId(location);
 			foreach (var filter in filetypeFilters)
 			{
 				savePicker.FileTypeChoices.Add(filter.Key, filter.Value.ToList());
 			}
-			InitializeWithWindow.Initialize(savePicker, WindowNative.GetWindowHandle(App.MainWindow));
 			var result = await savePicker.PickSaveFileAsync();
 			return result?.Path;
 		}
@@ -163,7 +157,6 @@ namespace OnionMedia.Services
 			DirectoryLocation.Videos => PickerLocationId.VideosLibrary,
 			DirectoryLocation.Documents => PickerLocationId.DocumentsLibrary,
 			DirectoryLocation.Downloads => PickerLocationId.Downloads,
-			DirectoryLocation.Homegroup => PickerLocationId.HomeGroup,
 			_ => PickerLocationId.Unspecified
 		};
 
