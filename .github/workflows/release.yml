@@ -15,78 +15,221 @@ concurrency:
   group: windows-nativeaot-${{ github.ref }}
   cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
 
+env:
+  DOTNET_VERSION: "11.0.x"
+  PROJECT_PATH: "OnionMedia/OnionMedia/OnionMedia.csproj"
+  PUBLISH_PROFILE: "OnionMedia/OnionMedia/Properties/PublishProfiles/win-x64-aot.pubxml"
+  PUBLISH_DIR: "OnionMedia/OnionMedia/bin/Release/net11.0-windows10.0.19041.0/win-x64/aot-publish"
+  RELEASE_DIR: "Releases"
+
 jobs:
   build-windows:
-    name: Build Windows x64 (NativeAOT)
+    name: Build and Package Windows
     runs-on: windows-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
-      - name: Set up .NET
+      - name: Setup .NET
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: "11.0.x"
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Determine version
+        id: version
+        shell: pwsh
+        run: |
+          if ("${{ github.ref_type }}" -eq "tag") {
+            $version = "${{ github.ref_name }}".TrimStart("v")
+          }
+          else {
+            $version = "0.0.0-ci.${{ github.run_number }}"
+          }
+
+          Write-Host "Build version: $version"
+          "version=$version" >> $env:GITHUB_OUTPUT
 
       - name: Download external binaries
         shell: pwsh
-        run: ./Packaging/Windows/fetch-binaries.ps1
+        run: |
+          ./Packaging/Windows/fetch-binaries.ps1
 
-      - name: Publish using profile
+      - name: Restore
+        run: dotnet restore "${{ env.PROJECT_PATH }}"
+
+      - name: Publish NativeAOT
+        run: >
+          dotnet publish "${{ env.PROJECT_PATH }}"
+          -c Release
+          /p:PublishProfile="${{ env.PUBLISH_PROFILE }}"
+
+      - name: Verify publish output
         shell: pwsh
         run: |
-          $project = "OnionMedia/OnionMedia/OnionMedia.csproj"
-          $profile = "win-x64-aot"
-          $profilePath = "OnionMedia/OnionMedia/Properties/PublishProfiles/$profile.pubxml"
+          $publishDir = "${{ env.PUBLISH_DIR }}"
 
-          if (!(Test-Path $profilePath)) {
-            throw "Publish profile not found: $profilePath"
+          if (!(Test-Path $publishDir)) {
+            throw "Publish directory not found: $publishDir"
           }
 
-          $version = if ("${{ github.ref_type }}" -eq "tag") {
-            "${{ github.ref_name }}".TrimStart("v")
-          } else {
-            "0.0.0-ci.${{ github.run_number }}"
+          if (!(Test-Path "$publishDir/OnionMedia.exe")) {
+            throw "OnionMedia.exe not found."
           }
 
-          Write-Host "Using publish profile: $profile"
-          Write-Host "Version: $version"
+      - name: Install Velopack CLI
+        shell: pwsh
+        run: |
+          dotnet tool install --global vpk
 
-          dotnet publish $project `
-            -c Release `
-            "-p:PublishProfile=$profile" `
-            "-p:Version=$version"
+      - name: Download previous Velopack release
+        if: startsWith(github.ref, 'refs/tags/v')
+        continue-on-error: true
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          vpk download github `
+            --repoUrl "https://github.com/${{ github.repository }}" `
+            --token "$env:GH_TOKEN"
 
           if ($LASTEXITCODE -ne 0) {
-            exit $LASTEXITCODE
+            Write-Warning "No previous release available. Full package will be created."
+            exit 0
           }
 
-      - name: Package publish output
+      - name: Package with Velopack (MSI)
         shell: pwsh
         run: |
-          $publishDir = "OnionMedia/OnionMedia/bin/Release/net11.0-windows10.0.19041.0/win-x64/aot-publish"
-          if (!(Test-Path $publishDir)) {
-            throw "Publish output directory not found: $publishDir"
+          $version = "${{ steps.version.outputs.version }}"
+
+          vpk pack `
+            --packId "OnionMedia" `
+            --packVersion "$version" `
+            --packDir "${{ env.PUBLISH_DIR }}" `
+            --mainExe "OnionMedia.exe" `
+            --packTitle "OnionMedia" `
+            --outputDir "${{ env.RELEASE_DIR }}" `
+            --msi
+
+          if ($LASTEXITCODE -ne 0) {
+            throw "Velopack packaging failed."
           }
 
+          if (!(Test-Path "${{ env.RELEASE_DIR }}/*Setup.msi")) {
+            $msi = Get-ChildItem "${{ env.RELEASE_DIR }}" -Filter "*.msi"
+
+            if ($msi.Count -eq 0) {
+              throw "No MSI installer was generated."
+            }
+          }
+
+      # Upload as draft first. This allows us to remove Setup.exe
+      # before making the release publicly available.
+      - name: Upload Velopack GitHub Release (Draft)
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $version = "${{ steps.version.outputs.version }}"
+          $tag = "${{ github.ref_name }}"
+
+          vpk upload github `
+            --repoUrl "https://github.com/${{ github.repository }}" `
+            --token "$env:GH_TOKEN" `
+            --releaseName "OnionMedia $version" `
+            --tag "$tag"
+
+          if ($LASTEXITCODE -ne 0) {
+            throw "Velopack GitHub upload failed."
+          }
+
+      - name: Remove Setup.exe from GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $tag = "${{ github.ref_name }}"
+
+          $assets = gh release view $tag `
+            --json assets `
+            --jq '.assets[].name'
+
+          if ($LASTEXITCODE -ne 0) {
+            throw "Could not retrieve GitHub Release assets."
+          }
+
+          $setupFiles = $assets | Where-Object {
+            $_ -match 'Setup\.exe$'
+          }
+
+          foreach ($file in $setupFiles) {
+            Write-Host "Removing unwanted installer: $file"
+
+            gh release delete-asset $tag $file --yes
+
+            if ($LASTEXITCODE -ne 0) {
+              throw "Could not remove $file from GitHub Release."
+            }
+          }
+
+      - name: Remove Setup.exe from local artifacts
+        shell: pwsh
+        run: |
+          Get-ChildItem "${{ env.RELEASE_DIR }}" -Filter "*Setup.exe" |
+            Remove-Item -Force
+
+      - name: Create ZIP archive
+        shell: pwsh
+        run: |
+          $releaseDir = "${{ env.RELEASE_DIR }}"
+          $zipPath = "OnionMedia-win-x64-NativeAOT.zip"
+
           Compress-Archive `
-            -Path "$publishDir/*" `
-            -DestinationPath "OnionMedia-win-x64-NativeAOT.zip" `
+            -Path "$releaseDir/*" `
+            -DestinationPath $zipPath `
             -Force
 
-      - name: Upload build artifact
+      - name: Upload ZIP to GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release upload "${{ github.ref_name }}" `
+            "OnionMedia-win-x64-NativeAOT.zip" `
+            --clobber
+
+          if ($LASTEXITCODE -ne 0) {
+            throw "ZIP upload failed."
+          }
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $version = "${{ steps.version.outputs.version }}"
+          $tag = "${{ github.ref_name }}"
+
+          gh release edit $tag `
+            --draft=false `
+            --title "OnionMedia $version"
+
+          if ($LASTEXITCODE -ne 0) {
+            throw "Could not publish GitHub Release."
+          }
+
+      - name: Upload build artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: OnionMedia-win-x64-NativeAOT-${{ github.sha }}
-          path: OnionMedia-win-x64-NativeAOT.zip
-          if-no-files-found: error
+          name: OnionMedia-Windows-${{ steps.version.outputs.version }}
+          path: |
+            Releases/
+            OnionMedia-win-x64-NativeAOT.zip
           retention-days: 14
-
-      - name: Create GitHub Release
-        if: startsWith(github.ref, 'refs/tags/v')
-        uses: softprops/action-gh-release@v2
-        with:
-          generate_release_notes: true
-          body_path: dependency-versions.md
-          append_body: true
-          files: OnionMedia-win-x64-NativeAOT.zip
+          if-no-files-found: error
