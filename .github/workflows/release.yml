@@ -45,7 +45,7 @@ jobs:
             $version = "${{ github.ref_name }}".TrimStart("v")
           }
           else {
-            $version = "0.0.0-ci.${{ github.run_number }}"
+            $version = "0.0.1-ci.${{ github.run_number }}"
           }
 
           Write-Host "Build version: $version"
