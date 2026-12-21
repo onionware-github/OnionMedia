@@ -36,10 +36,11 @@ jobs:
         shell: pwsh
         run: |
           $project = "OnionMedia/OnionMedia/OnionMedia.csproj"
-          $profile = "OnionMedia/OnionMedia/Properties/PublishProfiles/win-x64-aot.pubxml"
+          $profile = "win-x64-aot"
+          $profilePath = "OnionMedia/OnionMedia/Properties/PublishProfiles/$profile.pubxml"
 
-          if (!(Test-Path $profile)) {
-            throw "Publish profile not found: $profile"
+          if (!(Test-Path $profilePath)) {
+            throw "Publish profile not found: $profilePath"
           }
 
           $version = if ("${{ github.ref_type }}" -eq "tag") {
@@ -52,6 +53,7 @@ jobs:
           Write-Host "Version: $version"
 
           dotnet publish $project `
+            -c Release `
             "-p:PublishProfile=$profile" `
             "-p:Version=$version"
 
