@@ -1,0 +1,83 @@
+name: Windows NativeAOT
+
+on:
+  push:
+    branches:
+      - "**"
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: windows-nativeaot-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+
+jobs:
+  build-windows:
+    name: Build Windows x64 (NativeAOT)
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "11.0.x"
+
+      - name: Restore
+        run: dotnet restore OnionMedia/OnionMedia/OnionMedia.csproj
+
+      - name: Download external binaries
+        shell: pwsh
+        run: ./Packaging/Windows/fetch-binaries.ps1
+
+      - name: Publish NativeAOT
+        shell: pwsh
+        run: |
+          $version = if ("${{ github.ref_type }}" -eq "tag") {
+            "${{ github.ref_name }}".TrimStart("v")
+          } else {
+            "0.0.0-ci.${{ github.run_number }}"
+          }
+
+          dotnet publish OnionMedia/OnionMedia/OnionMedia.csproj `
+            --configuration Release `
+            --runtime win-x64 `
+            --no-restore `
+            --property:PublishProfile=win-x64-aot `
+            --property:Version=$version
+
+          if ($LASTEXITCODE -ne 0) {
+            exit $LASTEXITCODE
+          }
+
+      - name: Package publish output
+        shell: pwsh
+        run: |
+          $publishDir = "OnionMedia/OnionMedia/bin/Release/net11.0-windows10.0.19041.0/win-x64/aot-publish"
+          if (!(Test-Path $publishDir)) {
+            throw "Publish output directory not found: $publishDir"
+          }
+
+          Compress-Archive -Path "$publishDir/*" -DestinationPath "OnionMedia-win-x64-NativeAOT.zip" -Force
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: OnionMedia-win-x64-NativeAOT-${{ github.sha }}
+          path: OnionMedia-win-x64-NativeAOT.zip
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Create GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          body_path: dependency-versions.md
+          append_body: true
+          files: OnionMedia-win-x64-NativeAOT.zip
