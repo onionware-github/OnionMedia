@@ -28,28 +28,32 @@ jobs:
         with:
           dotnet-version: "11.0.x"
 
-      - name: Restore
-        run: dotnet restore OnionMedia/OnionMedia/OnionMedia.csproj
-
       - name: Download external binaries
         shell: pwsh
         run: ./Packaging/Windows/fetch-binaries.ps1
 
-      - name: Publish NativeAOT
+      - name: Publish using profile
         shell: pwsh
         run: |
+          $project = "OnionMedia/OnionMedia/OnionMedia.csproj"
+          $profile = "OnionMedia/OnionMedia/Properties/PublishProfiles/win-x64-aot.pubxml"
+
+          if (!(Test-Path $profile)) {
+            throw "Publish profile not found: $profile"
+          }
+
           $version = if ("${{ github.ref_type }}" -eq "tag") {
             "${{ github.ref_name }}".TrimStart("v")
           } else {
             "0.0.0-ci.${{ github.run_number }}"
           }
 
-          dotnet publish OnionMedia/OnionMedia/OnionMedia.csproj `
-            --configuration Release `
-            --runtime win-x64 `
-            --no-restore `
-            --property:PublishProfile=win-x64-aot `
-            --property:Version=$version
+          Write-Host "Using publish profile: $profile"
+          Write-Host "Version: $version"
+
+          dotnet publish $project `
+            "-p:PublishProfile=$profile" `
+            "-p:Version=$version"
 
           if ($LASTEXITCODE -ne 0) {
             exit $LASTEXITCODE
@@ -63,7 +67,10 @@ jobs:
             throw "Publish output directory not found: $publishDir"
           }
 
-          Compress-Archive -Path "$publishDir/*" -DestinationPath "OnionMedia-win-x64-NativeAOT.zip" -Force
+          Compress-Archive `
+            -Path "$publishDir/*" `
+            -DestinationPath "OnionMedia-win-x64-NativeAOT.zip" `
+            -Force
 
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
