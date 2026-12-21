@@ -111,6 +111,7 @@ jobs:
             --mainExe "OnionMedia.exe" `
             --packTitle "OnionMedia" `
             --outputDir "${{ env.RELEASE_DIR }}" `
+            --runtime win-x64 `
             --msi
 
           if ($LASTEXITCODE -ne 0) {
