@@ -129,7 +129,7 @@ jobs:
         id: find-msi
 
       # SignPath requires the unsigned artifact to be uploaded to GitHub first.
-      # The uploaded artifact is the MSI installer.
+      # The uploaded artifact is a ZIP containing the MSI.
       - name: Upload unsigned MSI for SignPath
         id: upload-unsigned-msi
         uses: actions/upload-artifact@v4
@@ -137,7 +137,6 @@ jobs:
           name: OnionMedia-MSI-unsigned-${{ github.run_id }}
           path: ${{ steps.find-msi.outputs.msi_path }}
           if-no-files-found: error
-          archive: false
           retention-days: 1
 
       - name: Sign MSI with SignPath
