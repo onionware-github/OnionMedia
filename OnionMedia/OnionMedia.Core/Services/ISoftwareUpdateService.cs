@@ -1,5 +1,7 @@
 ﻿namespace OnionMedia.Core.Services;
 
+public sealed record SoftwareUpdateInfo(string? Version);
+
 /// <summary>
 /// Provides software update functionality for different distribution channels.
 /// </summary>
@@ -8,11 +10,11 @@ public interface ISoftwareUpdateService
     /// <summary>
     /// Checks whether updates are available.
     /// </summary>
-    /// <returns>True if updates are available; otherwise, false.</returns>
-    Task<bool> CheckForUpdateAsync();
+    /// <returns>The available update information, or null if no update is available.</returns>
+    Task<SoftwareUpdateInfo?> CheckForUpdateAsync();
 
     /// <summary>
-    /// Starts the update process or opens the download page for external update managers.
+    /// Downloads an update, or opens the download page for external update managers.
     /// </summary>
     /// <param name="progress">
     /// Reports the current download progress if internal updating is supported.
@@ -23,6 +25,11 @@ public interface ISoftwareUpdateService
     Task StartUpdateProcessAsync(
         IProgress<int>? progress = null,
         CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Applies a downloaded update and restarts the application.
+    /// </summary>
+    void ApplyDownloadedUpdateAndRestart();
 
     /// <summary>
     /// Indicates whether the application handles updates internally

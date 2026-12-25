@@ -29,13 +29,15 @@ public class VeloSoftwareUpdateService : ISoftwareUpdateService
                     prerelease: false)));
     }
 
-    public async Task<bool> CheckForUpdateAsync()
+    public async Task<SoftwareUpdateInfo?> CheckForUpdateAsync()
     {
 #if DEBUG
-        return false;
+        return null;
 #endif
         _availableUpdate = await UpdateManager.CheckForUpdatesAsync();
-        return _availableUpdate is not null;
+        return _availableUpdate is null
+            ? null
+            : new SoftwareUpdateInfo(_availableUpdate.TargetFullRelease.Version.ToString());
     }
 
     public async Task StartUpdateProcessAsync(
@@ -54,6 +56,15 @@ public class VeloSoftwareUpdateService : ISoftwareUpdateService
             cancellationToken);
 
         cancellationToken.ThrowIfCancellationRequested();
+    }
+
+    public void ApplyDownloadedUpdateAndRestart()
+    {
+        if (_availableUpdate == null)
+        {
+            throw new InvalidOperationException(
+                "No update is available. Call CheckForUpdateAsync first.");
+        }
 
         UpdateManager.ApplyUpdatesAndRestart(
             _availableUpdate.TargetFullRelease);

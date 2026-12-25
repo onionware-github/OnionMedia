@@ -301,12 +301,51 @@ pukkandan (development and support for yt-dlp)</value>
     <value>When done:</value>
   </data>
   <data name="updateFlyout.Title" xml:space="preserve">
-    <value>New update available!</value>
+    <value>Update available</value>
   </data>
   <data name="updateFlyout.Subtitle" xml:space="preserve">
-    <value>Please update to the latest version to make sure you have access to the latest features and bug fixes.</value>
+    <value>Update OnionMedia to get the latest features, improvements, and bug fixes.</value>
+  </data>
+  <data name="updateFlyout.StoreSubtitle" xml:space="preserve">
+    <value>A new version is available in the Microsoft Store.</value>
   </data>
   <data name="updateFlyout.ActionButtonContent" xml:space="preserve">
     <value>Update via Microsoft Store</value>
+  </data>
+  <data name="updateFlyout.DownloadButton" xml:space="preserve">
+    <value>Download update</value>
+  </data>
+  <data name="updateFlyout.RestartButton" xml:space="preserve">
+    <value>Restart now</value>
+  </data>
+  <data name="updateFlyout.RetryButton" xml:space="preserve">
+    <value>Try again</value>
+  </data>
+  <data name="updateFlyout.DownloadingButton" xml:space="preserve">
+    <value>Downloading…</value>
+  </data>
+  <data name="updateFlyout.ReadyTitle" xml:space="preserve">
+    <value>Update ready</value>
+  </data>
+  <data name="updateFlyout.FailedTitle" xml:space="preserve">
+    <value>Update failed</value>
+  </data>
+  <data name="updateFlyout.DownloadingSubtitle" xml:space="preserve">
+    <value>The update is downloading. Please don't close OnionMedia.</value>
+  </data>
+  <data name="updateFlyout.ReadySubtitle" xml:space="preserve">
+    <value>Restart OnionMedia to finish installing the update.</value>
+  </data>
+  <data name="updateFlyout.FailedSubtitle" xml:space="preserve">
+    <value>The update could not be downloaded. You can try again.</value>
+  </data>
+  <data name="updateFlyout.DownloadingStatus" xml:space="preserve">
+    <value>Downloading update…</value>
+  </data>
+  <data name="updateFlyout.ReadyStatus" xml:space="preserve">
+    <value>Download complete</value>
+  </data>
+  <data name="updateFlyout.FailedStatus" xml:space="preserve">
+    <value>The download failed.</value>
   </data>
 </root>

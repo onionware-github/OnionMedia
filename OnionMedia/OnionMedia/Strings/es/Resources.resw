@@ -304,9 +304,48 @@ pukkandan (desarrollo y apoyo a yt-dlp)</value>
     <value>Actualización disponible</value>
   </data>
 	<data name="updateFlyout.Subtitle" xml:space="preserve">
-    <value>Actualice a la última versión para asegurarse de tener acceso a las últimas funciones y correcciones de errores.</value>
+    <value>Actualiza OnionMedia para disfrutar de las últimas funciones, mejoras y correcciones.</value>
+  </data>
+  <data name="updateFlyout.StoreSubtitle" xml:space="preserve">
+    <value>Hay una nueva versión disponible en Microsoft Store.</value>
   </data>
 	<data name="updateFlyout.ActionButtonContent" xml:space="preserve">
-    <value>Actualización a través de Microsoft Store</value>
+    <value>Actualizar desde Microsoft Store</value>
+  </data>
+  <data name="updateFlyout.DownloadButton" xml:space="preserve">
+    <value>Descargar actualización</value>
+  </data>
+  <data name="updateFlyout.RestartButton" xml:space="preserve">
+    <value>Reiniciar ahora</value>
+  </data>
+  <data name="updateFlyout.RetryButton" xml:space="preserve">
+    <value>Intentar de nuevo</value>
+  </data>
+  <data name="updateFlyout.DownloadingButton" xml:space="preserve">
+    <value>Descargando…</value>
+  </data>
+  <data name="updateFlyout.ReadyTitle" xml:space="preserve">
+    <value>Actualización lista</value>
+  </data>
+  <data name="updateFlyout.FailedTitle" xml:space="preserve">
+    <value>Error al actualizar</value>
+  </data>
+  <data name="updateFlyout.DownloadingSubtitle" xml:space="preserve">
+    <value>Descargando la actualización. Puedes seguir usando OnionMedia.</value>
+  </data>
+  <data name="updateFlyout.ReadySubtitle" xml:space="preserve">
+    <value>Reinicia OnionMedia para terminar de instalar la actualización.</value>
+  </data>
+  <data name="updateFlyout.FailedSubtitle" xml:space="preserve">
+    <value>No se pudo descargar la actualización. Puedes intentarlo de nuevo.</value>
+  </data>
+  <data name="updateFlyout.DownloadingStatus" xml:space="preserve">
+    <value>Descargando actualización…</value>
+  </data>
+  <data name="updateFlyout.ReadyStatus" xml:space="preserve">
+    <value>Descarga completada</value>
+  </data>
+  <data name="updateFlyout.FailedStatus" xml:space="preserve">
+    <value>La descarga ha fallado.</value>
   </data>
 </root>

@@ -79,9 +79,7 @@ namespace OnionMedia
         {
             if (!PathProvider.HasPackageIdentity)
             {
-                VelopackApp.Build()
-                    .SetAutoApplyOnStartup(false)
-                    .Run();
+                VelopackApp.Build().Run();
             }
             
             base.OnLaunched(args);

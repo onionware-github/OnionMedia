@@ -86,11 +86,33 @@
                 </TeachingTip.Content>
             </TeachingTip>
             <TeachingTip x:Name="updateFlyout"
-                         x:Uid="updateFlyout"
                          IsOpen="{x:Bind ViewModel.UpdateTipIsOpen, Mode=TwoWay}"
                          PreferredPlacement="BottomLeft"
+                         Title="{x:Bind UpdateFlyoutTitle, Mode=OneWay}"
+                         Subtitle="{x:Bind UpdateFlyoutSubtitle, Mode=OneWay}"
+                         ActionButtonContent="{x:Bind UpdateActionButtonContent, Mode=OneWay}"
                          ActionButtonCommand="{x:Bind InstallUpdatesCommand}"
-                         CloseButtonClick="updateFlyout_CloseButtonClick"/>
+                         CloseButtonClick="updateFlyout_CloseButtonClick">
+                <TeachingTip.Content>
+                    <StackPanel Spacing="6" MaxWidth="320">
+                        <TextBlock Text="{x:Bind UpdateVersionText, Mode=OneWay}"
+                                   Visibility="{x:Bind UpdateVersionVisibility, Mode=OneWay}"
+                                   FontSize="12"
+                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                   Margin="0,2,0,0"
+                                   TextWrapping="Wrap"/>
+                        <TextBlock Text="{x:Bind UpdateStatusText, Mode=OneWay}"
+                                   Visibility="{x:Bind UpdateStatusVisibility, Mode=OneWay}"
+                                   TextWrapping="Wrap"/>
+                        <ProgressBar Minimum="0" Maximum="100"
+                                     Value="{x:Bind UpdateProgress, Mode=OneWay}"
+                                     Visibility="{x:Bind UpdateProgressVisibility, Mode=OneWay}"/>
+                        <TextBlock Text="{x:Bind UpdateProgressText, Mode=OneWay}"
+                                   HorizontalAlignment="Right"
+                                   Visibility="{x:Bind UpdateProgressVisibility, Mode=OneWay}"/>
+                    </StackPanel>
+                </TeachingTip.Content>
+            </TeachingTip>
             
         <NavigationView
         x:Name="navigationView"

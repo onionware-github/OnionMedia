@@ -301,12 +301,51 @@ pukkandan (Entwickelt und unterstützt yt-dlp)</value>
     <value>Wenn fertig:</value>
   </data>
   <data name="updateFlyout.Title" xml:space="preserve">
-    <value>Update verfügbar!</value>
+    <value>Update verfügbar</value>
   </data>
   <data name="updateFlyout.Subtitle" xml:space="preserve">
-    <value>Bitte aktualisieren Sie OnionMedia, um sicherzustellen, dass Sie Zugriff auf die neuesten Funktionen und Fehlerbehebungen haben.</value>
+    <value>Aktualisieren Sie OnionMedia, um die neuesten Funktionen und Fehlerbehebungen zu erhalten.</value>
+  </data>
+  <data name="updateFlyout.StoreSubtitle" xml:space="preserve">
+    <value>Eine neue Version ist im Microsoft Store verfügbar.</value>
   </data>
   <data name="updateFlyout.ActionButtonContent" xml:space="preserve">
-    <value>Aktualisieren via Microsoft Store</value>
+    <value>Im Microsoft Store aktualisieren</value>
+  </data>
+  <data name="updateFlyout.DownloadButton" xml:space="preserve">
+    <value>Update herunterladen</value>
+  </data>
+  <data name="updateFlyout.RestartButton" xml:space="preserve">
+    <value>Jetzt neu starten</value>
+  </data>
+  <data name="updateFlyout.RetryButton" xml:space="preserve">
+    <value>Erneut versuchen</value>
+  </data>
+  <data name="updateFlyout.DownloadingButton" xml:space="preserve">
+    <value>Wird heruntergeladen…</value>
+  </data>
+  <data name="updateFlyout.ReadyTitle" xml:space="preserve">
+    <value>Update bereit</value>
+  </data>
+  <data name="updateFlyout.FailedTitle" xml:space="preserve">
+    <value>Update fehlgeschlagen</value>
+  </data>
+  <data name="updateFlyout.DownloadingSubtitle" xml:space="preserve">
+    <value>Das Update wird heruntergeladen. Bitte schließen Sie OnionMedia nicht vor Abschluss der Installation.</value>
+  </data>
+  <data name="updateFlyout.ReadySubtitle" xml:space="preserve">
+    <value>Starten Sie OnionMedia neu, um das Update zu installieren.</value>
+  </data>
+  <data name="updateFlyout.FailedSubtitle" xml:space="preserve">
+    <value>Das Update konnte nicht heruntergeladen werden. Sie können es erneut versuchen.</value>
+  </data>
+  <data name="updateFlyout.DownloadingStatus" xml:space="preserve">
+    <value>Update wird heruntergeladen…</value>
+  </data>
+  <data name="updateFlyout.ReadyStatus" xml:space="preserve">
+    <value>Download abgeschlossen</value>
+  </data>
+  <data name="updateFlyout.FailedStatus" xml:space="preserve">
+    <value>Der Download ist fehlgeschlagen.</value>
   </data>
 </root>

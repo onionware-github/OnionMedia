@@ -16,6 +16,7 @@ using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media.Animation;
 using OnionMedia.Contracts.Services;
 using OnionMedia.Core.Models;
+using OnionMedia.Core;
 using OnionMedia.ViewModels;
 
 using Windows.System;
@@ -48,6 +49,12 @@ namespace OnionMedia.Views
 		private double pageWidth;
 		private double pageHeight;
 		private bool updateAvailable;
+		private bool updateDownloading;
+		private bool updateDownloaded;
+		private bool updateFailed;
+		private int updateProgress;
+		private string? updateVersion;
+		private string? currentVersion;
 
 		public event PropertyChangedEventHandler PropertyChanged;
 
@@ -66,8 +73,86 @@ namespace OnionMedia.Views
 		public bool UpdateAvailable
 		{
 			get => updateAvailable;
-			private set => SetProperty(ref updateAvailable, value, nameof(UpdateAvailable));
+			private set
+			{
+				var hasChanged = updateAvailable != value;
+				SetProperty(ref updateAvailable, value, nameof(UpdateAvailable));
+				if (hasChanged)
+				{
+					PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(UpdateVersionText)));
+					PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(UpdateVersionVisibility)));
+				}
+				InstallUpdatesCommand?.NotifyCanExecuteChanged();
+			}
 		}
+
+		public bool UpdateDownloading
+		{
+			get => updateDownloading;
+			private set => SetUpdateState(ref updateDownloading, value, nameof(UpdateDownloading));
+		}
+
+		public bool UpdateDownloaded
+		{
+			get => updateDownloaded;
+			private set => SetUpdateState(ref updateDownloaded, value, nameof(UpdateDownloaded));
+		}
+
+		public bool UpdateFailed
+		{
+			get => updateFailed;
+			private set => SetUpdateState(ref updateFailed, value, nameof(UpdateFailed));
+		}
+
+		public int UpdateProgress
+		{
+			get => updateProgress;
+			private set => SetUpdateState(ref updateProgress, value, nameof(UpdateProgress));
+		}
+
+		public Visibility UpdateProgressVisibility => UpdateDownloading ? Visibility.Visible : Visibility.Collapsed;
+
+		public Visibility UpdateStatusVisibility => string.IsNullOrEmpty(UpdateStatusText) ? Visibility.Collapsed : Visibility.Visible;
+
+		public string UpdateVersionText
+		{
+			get
+			{
+				return string.IsNullOrWhiteSpace(currentVersion) || string.IsNullOrWhiteSpace(updateVersion)
+					? string.Empty
+					: $"{currentVersion} → {updateVersion}";
+			}
+		}
+
+		public Visibility UpdateVersionVisibility => string.IsNullOrEmpty(UpdateVersionText) ? Visibility.Collapsed : Visibility.Visible;
+
+		public string UpdateFlyoutTitle => Localize(UpdateFailed ? "updateFlyout.FailedTitle" : UpdateDownloaded ? "updateFlyout.ReadyTitle" : "updateFlyout.Title");
+
+		public string UpdateFlyoutSubtitle => Localize(
+			UpdateFailed ? "updateFlyout.FailedSubtitle" :
+			UpdateDownloaded ? "updateFlyout.ReadySubtitle" :
+			UpdateDownloading ? "updateFlyout.DownloadingSubtitle" :
+			UpdateService.SupportsInternalUpdating ? "updateFlyout.Subtitle" : "updateFlyout.StoreSubtitle");
+
+		public string UpdateActionButtonContent => Localize(
+			UpdateDownloading ? "updateFlyout.DownloadingButton" :
+			UpdateDownloaded ? "updateFlyout.RestartButton" :
+			UpdateFailed ? "updateFlyout.RetryButton" :
+			UpdateService.SupportsInternalUpdating ? "updateFlyout.DownloadButton" : "updateFlyout.ActionButtonContent");
+
+		public string UpdateStatusText
+		{
+			get
+			{
+				var resourceName =
+					UpdateDownloading ? "updateFlyout.DownloadingStatus" :
+					UpdateDownloaded ? "updateFlyout.ReadyStatus" :
+					UpdateFailed ? "updateFlyout.FailedStatus" : string.Empty;
+				return string.IsNullOrEmpty(resourceName) ? string.Empty : Localize(resourceName);
+			}
+		}
+
+		public string UpdateProgressText => $"{UpdateProgress}%";
 
 		private void SetProperty<T>(ref T field, T value, string propertyName)
 		{
@@ -76,23 +161,51 @@ namespace OnionMedia.Views
 			PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
 		}
 
+		private void SetUpdateState<T>(ref T field, T value, string propertyName)
+		{
+			if (Equals(field, value)) return;
+			field = value;
+			PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+			NotifyUpdateFlyoutPropertiesChanged();
+		}
+
+		private void NotifyUpdateFlyoutPropertiesChanged()
+		{
+			foreach (var propertyName in new[]
+			{
+				nameof(UpdateProgressVisibility), nameof(UpdateStatusVisibility), nameof(UpdateFlyoutTitle),
+				nameof(UpdateFlyoutSubtitle), nameof(UpdateActionButtonContent), nameof(UpdateStatusText),
+				nameof(UpdateVersionText), nameof(UpdateVersionVisibility),
+				nameof(UpdateProgressText)
+			})
+			{
+				PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+			}
+
+			InstallUpdatesCommand?.NotifyCanExecuteChanged();
+		}
+
 		public ShellViewModel ViewModel { get; }
 		private MediaViewModel MediaViewModel { get; }
 		private YouTubeDownloaderViewModel DownloaderViewModel { get; }
 		private IPCPower PcPowerService { get; }
 		private ISoftwareUpdateService UpdateService { get; }
+		private IStringResourceService StringResources { get; }
 
 		private PCPowerOption desiredPowerOption;
 		private bool executeOnError;
 
-		public ShellPage(ShellViewModel viewModel, MediaViewModel mediaViewModel, YouTubeDownloaderViewModel downloaderViewModel, IPCPower pcPowerService, ISoftwareUpdateService updateService)
+		public ShellPage(ShellViewModel viewModel, MediaViewModel mediaViewModel, YouTubeDownloaderViewModel downloaderViewModel, IPCPower pcPowerService, ISoftwareUpdateService updateService, IStringResourceService stringResources, IVersionService versionService)
 		{
 			ViewModel = viewModel;
+			UpdateService = updateService;
+			StringResources = stringResources;
+			var version = versionService.GetCurrentVersion();
+			currentVersion = $"{version.Major}.{version.Minor}.{version.Build}.{version.Revision}";
 			InitializeComponent();
 			ViewModel.NavigationService.Frame = shellFrame;
 			ViewModel.NavigationViewService.Initialize(navigationView);
 			PcPowerService = pcPowerService;
-			UpdateService = updateService;
 			MediaViewModel = mediaViewModel;
 			DownloaderViewModel = downloaderViewModel;
 			MediaViewModel.ConversionDone += ReactToProcessFinish;
@@ -106,17 +219,68 @@ namespace OnionMedia.Views
 		{
 			try
 			{
-				UpdateAvailable = await UpdateService.CheckForUpdateAsync();
+				var updateInfo = await UpdateService.CheckForUpdateAsync();
+				if (updateVersion != updateInfo?.Version)
+				{
+					updateVersion = updateInfo?.Version;
+					PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(UpdateVersionText)));
+					PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(UpdateVersionVisibility)));
+				}
+				UpdateAvailable = updateInfo is not null;
 				ViewModel.UpdateTipIsOpen = UpdateAvailable;
 			}
 			catch { Debug.WriteLine("Check for update failed."); }
 		}
 
-		[RelayCommand]
+		[RelayCommand(CanExecute = nameof(CanInstallUpdates))]
 		private async Task InstallUpdatesAsync()
 		{
-			await UpdateService.StartUpdateProcessAsync();
+			if (UpdateDownloaded)
+			{
+				try
+				{
+					UpdateService.ApplyDownloadedUpdateAndRestart();
+				}
+				catch (Exception exception)
+				{
+					Debug.WriteLine($"Applying update failed: {exception}");
+					UpdateDownloaded = false;
+					UpdateFailed = true;
+				}
+				return;
+			}
+
+			if (!UpdateService.SupportsInternalUpdating)
+			{
+				await UpdateService.StartUpdateProcessAsync();
+				return;
+			}
+
+			UpdateFailed = false;
+			UpdateProgress = 0;
+			UpdateDownloading = true;
+			try
+			{
+				await UpdateService.StartUpdateProcessAsync(new Progress<int>(value => UpdateProgress = Math.Clamp(value, 0, 100)));
+
+				UpdateProgress = 100;
+				UpdateDownloaded = true;
+			}
+			catch (Exception exception)
+			{
+				Debug.WriteLine($"Update download failed: {exception}");
+				UpdateFailed = true;
+			}
+			finally
+			{
+				UpdateDownloading = false;
+			}
 		}
+
+		private bool CanInstallUpdates() =>
+			!UpdateDownloading && UpdateAvailable;
+
+		private string Localize(string resourceName) => StringResources.GetLocalized(resourceName.Replace('.', '/'));
 
 		private void OnLoaded(object sender, Microsoft.UI.Xaml.RoutedEventArgs e)
 		{

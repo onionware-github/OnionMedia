@@ -300,12 +300,51 @@ pukkandan (ontwikkeling en ondersteuning voor yt-dlp)</value>
     <value>Slaapstand</value>
   </data>
 	<data name="updateFlyout.Title" xml:space="preserve">
-    <value>Nieuwe update beschikbaar!</value>
+    <value>Update beschikbaar</value>
   </data>
 	<data name="updateFlyout.Subtitle" xml:space="preserve">
-    <value>Update naar de nieuwste versie om er zeker van te zijn dat u toegang hebt tot de nieuwste functies en bugfixes.</value>
+    <value>Werk OnionMedia bij voor de nieuwste functies, verbeteringen en bugfixes.</value>
+  </data>
+  <data name="updateFlyout.StoreSubtitle" xml:space="preserve">
+    <value>Er is een nieuwe versie beschikbaar in de Microsoft Store.</value>
   </data>
 	<data name="updateFlyout.ActionButtonContent" xml:space="preserve">
     <value>Update via de Microsoft Store</value>
+  </data>
+  <data name="updateFlyout.DownloadButton" xml:space="preserve">
+    <value>Update downloaden</value>
+  </data>
+  <data name="updateFlyout.RestartButton" xml:space="preserve">
+    <value>Nu opnieuw starten</value>
+  </data>
+  <data name="updateFlyout.RetryButton" xml:space="preserve">
+    <value>Opnieuw proberen</value>
+  </data>
+  <data name="updateFlyout.DownloadingButton" xml:space="preserve">
+    <value>Downloaden…</value>
+  </data>
+  <data name="updateFlyout.ReadyTitle" xml:space="preserve">
+    <value>Update gereed</value>
+  </data>
+  <data name="updateFlyout.FailedTitle" xml:space="preserve">
+    <value>Update mislukt</value>
+  </data>
+  <data name="updateFlyout.DownloadingSubtitle" xml:space="preserve">
+    <value>De update wordt gedownload. Je kunt OnionMedia blijven gebruiken.</value>
+  </data>
+  <data name="updateFlyout.ReadySubtitle" xml:space="preserve">
+    <value>Start OnionMedia opnieuw om de update te installeren.</value>
+  </data>
+  <data name="updateFlyout.FailedSubtitle" xml:space="preserve">
+    <value>De update kon niet worden gedownload. Je kunt het opnieuw proberen.</value>
+  </data>
+  <data name="updateFlyout.DownloadingStatus" xml:space="preserve">
+    <value>Update downloaden…</value>
+  </data>
+  <data name="updateFlyout.ReadyStatus" xml:space="preserve">
+    <value>Download voltooid</value>
+  </data>
+  <data name="updateFlyout.FailedStatus" xml:space="preserve">
+    <value>Het downloaden is mislukt.</value>
   </data>
 </root>
