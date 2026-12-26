@@ -55,6 +55,9 @@ namespace OnionMedia
             new(TaskCreationOptions.RunContinuationsAsynchronously);
         private Microsoft.UI.Dispatching.DispatcherQueue _dispatcherQueue;
         private bool _launchedFromAppNotification;
+#if UNPACKAGED
+        private static IntPtr _unpackagedAppIconHandle;
+#endif
 
         public static Window MainWindow { get; set; } = new Window() { Title = "OnionMedia" };
         public static YouTubeDownloaderViewModel DownloaderViewModel => Ioc.Default.GetService<YouTubeDownloaderViewModel>();
@@ -127,6 +130,9 @@ namespace OnionMedia
             var ffmpegStartup = IoC.Default.GetService<IFFmpegStartup>();
             await ffmpegStartup.InitializeFormatsAndCodecsAsync();
             CenterMainWindow();
+#if UNPACKAGED
+            SetUnpackagedAppIcon();
+#endif
             SubClassing();
             await activationService.ActivateAsync(args);
             TrySetSystemBackdrop();
@@ -242,6 +248,24 @@ namespace OnionMedia
             CenteredPosition.Y = ((displayArea.WorkArea.Height - appWindow.Size.Height) / 2);
             appWindow.Move(CenteredPosition);
         }
+
+#if UNPACKAGED
+        private static void SetUnpackagedAppIcon()
+        {
+            try
+            {
+                var iconPath = Path.Combine(AppContext.BaseDirectory, "Assets", "OnionMedia_Icon_New.png");
+                using var sourceBitmap = new System.Drawing.Bitmap(iconPath);
+                using var iconBitmap = new System.Drawing.Bitmap(sourceBitmap, 256, 256);
+                _unpackagedAppIconHandle = iconBitmap.GetHicon();
+                MainWindow.AppWindow.SetIcon(Win32Interop.GetIconIdFromIcon(_unpackagedAppIconHandle));
+            }
+            catch (Exception ex)
+            {
+                Trace.TraceError($"Failed to set the unpackaged app icon: {ex}");
+            }
+        }
+#endif
 
 
         WindowsSystemDispatcherQueueHelper m_wsdqHelper; // See below for implementation.

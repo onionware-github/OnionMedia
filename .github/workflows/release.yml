@@ -136,6 +136,7 @@ jobs:
             --packTitle "OnionMedia" `
             --outputDir "${{ env.RELEASE_DIR }}" `
             --runtime win-x64 `
+            --icon "OnionMedia/OnionMedia/Assets/OnionMedia_Icon_New.ico" `
             --msi
 
           if ($LASTEXITCODE -ne 0) {
